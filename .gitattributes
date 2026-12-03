@@ -1,0 +1,14 @@
+# Normalize source text; preserve reference binaries byte-for-byte.
+* text=auto
+*.py text eol=lf
+*.md text eol=lf whitespace=-blank-at-eol
+*.json text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.pdf binary
+*.xlsx binary
+*.png binary
+*.jpg binary
