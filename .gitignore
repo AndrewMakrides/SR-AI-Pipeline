@@ -1,0 +1,32 @@
+# Local data, credentials, caches and environments remain on disk.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.env
+.env.*
+!.env.example
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.vscode/
+.idea/
+build/
+dist/
+*.egg-info/
+~$*
+/Input/**
+!/Input/.gitkeep
+/Output/**
+!/Output/.gitkeep
+/Golden Dataset/
+/*.xlsx
+/*.pdf
+/*.docx
+.superpowers/
+
+# Reviewer inputs remain local.
+/Feedback/
