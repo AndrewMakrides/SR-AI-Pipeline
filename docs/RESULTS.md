@@ -1,10 +1,10 @@
 # Results from the meditation review
 
-Across 13 batches, the pipeline extracted data for **460 papers**. It identified psychological outcome assessments in 403 papers and biological outcome assessments in 198. The most frequent recruitment condition was diabetes (72 papers), and the most frequent meditation programme label was mindfulness-based stress reduction (123 papers).
+The pipeline extracted **460 papers in 13 batches**. Psychological assessments were the most common outcome category (403 papers). Diabetes was the most frequent recruitment condition (72 papers), and mindfulness-based stress reduction was the most frequent meditation programme (123 papers).
 
 ## What the papers studied
 
-The denominator for every count below is the 460 pipeline papers in the private master workbook as of 1 December 2026, before Claude filled any gaps. These are extracted descriptions awaiting reviewer verification. All 460 papers are counted regardless of the pipeline’s inclusion decision.
+The tables use all 460 pipeline papers as of 1 December 2026, including those flagged for possible exclusion or judged ineligible. These answers awaited reviewer verification and predate Claude’s gap filling.
 
 | Field | Most frequent extracted labels (papers) | Missing or inapplicable |
 |---|---|---|
@@ -12,7 +12,7 @@ The denominator for every count below is the 460 pipeline papers in the private 
 | Recruitment condition | Diabetes (72), multiple sclerosis (54), cardiovascular disease (45), HIV (35), chronic kidney disease (28) | 2 not reported, 1 blank |
 | Meditation intervention | Mindfulness-based stress reduction (MBSR, 123), mindfulness-based cognitive therapy (MBCT, 61), Project UPLIFT (8) | 8 not applicable, 1 not reported, 0 blank |
 
-Each paper contributes once per design tag or parent condition and may contribute to several. Intervention counts use the programme label in the meditation intervention field. Combined programmes such as MBSR/MBCT keep a separate label. Less frequent labels are omitted from this table.
+A paper can have several design tags or parent conditions and counts once under each. Intervention counts use the recorded programme label. Combined programmes such as MBSR/MBCT have their own label.
 
 | Outcome category assessed | Yes | No | Blank |
 |---|---:|---:|---:|
@@ -21,7 +21,7 @@ Each paper contributes once per design tag or parent condition and may contribut
 | Neural | 22 | 435 | 3 |
 | Phenomenological (qualitative participant experiences) | 143 | 315 | 2 |
 
-Each row totals 460. A paper can contribute a Yes in several rows. Yes means the extractor identified an assessment meeting that category’s presence rule. These counts describe which outcomes the papers assessed. They do not measure treatment effects.
+Each row totals 460. “Yes” means the extractor identified an assessment under the review’s definition. A paper can contribute to several rows. Measuring treatment effects would require the outcomes themselves.
 
 ## What the pipeline delivered
 
@@ -33,7 +33,7 @@ Each row totals 460. A paper can contribute a Yes in several rows. Yes means the
 | Model fields available | 32,024 / 32,200 (99.5%) |
 | Recorded model cost across the 13 batches | $51.37 |
 
-The denominator is 70 model fields per paper. An available field can contain a valid “not reported” or “not applicable” answer. The cost is the recorded estimate across the batches, including attempts later superseded by reruns. The [limitations](LIMITATIONS.md) explain how long inputs and failed calls affected coverage.
+Each paper had 70 model fields. Coverage includes valid “not reported” and “not applicable” answers. The cost estimate includes attempts later superseded by reruns. [Observed limitations](LIMITATIONS.md)
 
 ## Why extraction moved from DeepSeek to Qwen
 
@@ -42,6 +42,8 @@ The denominator is 70 model fields per paper. An available field can contain a v
 Ahead of the announced retirement, the team ran the same seven papers on different hosts. At medium effort, DeepSeek on Nebius matched all 105 structured reference answers and took 303 seconds. DeepSeek’s own host treated the same setting as high, used a median of 4,497 reasoning tokens per call against 1,029 on Nebius, and took 1,014 seconds. Lower effort on that host was faster but dropped more details from narrative answers. The team kept using Nebius while the original model was available. [Provider and reasoning-effort benchmark](reviews/2026-11-04-provider-and-effort-benchmark.md)
 
 On **12 November 2026**, the Nebius endpoint returned HTTP 404 for the original model. Its proposed replacement, Flash-1017, had matched 78 of 90 structured answers on six papers where the original matched all 90. Only two of four papers finished in a follow-up test. Qwen 3.8 Flash had already completed a ten-paper trial against reviewer-checked answers, so the team adopted it for the remaining **35 papers**. Qwen ran on Alibaba through Vercel AI Gateway, at low effort for extraction and medium for inclusion. Jev continued to select passages in both periods. [Model change record](../CHANGELOG.md#2026-12-01--docs-qwen-in-production-records-to-20-november-no-code-change)
+
+The production logs include reruns. The 428 DeepSeek runs averaged $0.116 each and took a median of 56 seconds per paper. The 36 Qwen runs averaged $0.047 each and took a median of 102 seconds. The two periods covered different papers.
 
 ## How much text Jev passed to extraction
 

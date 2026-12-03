@@ -1,6 +1,6 @@
 # How Claude filled the extraction gaps
 
-Between November 15 and 18, 2026, the team used Claude Code to read original papers that the pipeline had skipped or extracted only partly. This work happened outside the batch runner. The team recorded the answers in a separate workbook so the pipeline’s [reported results](RESULTS.md) could still be traced to its own runs.
+From 15 to 18 November 2026, the team used Claude Code to read papers the pipeline had skipped or only partly extracted. Claude followed the same field rules and schema. The team saved its additions in a separate workbook. [Original pipeline results](RESULTS.md)
 
 | Recovery task | Papers | Cells filled or corrected |
 |---|---:|---:|
@@ -8,7 +8,7 @@ Between November 15 and 18, 2026, the team used Claude Code to read original pap
 | Complete or correct an existing pipeline row | 35 | 181 |
 | **Total** | **44** | **820** |
 
-Six of the nine whole-paper extractions supplied a missing row. Three supplied a published article that replaced its preprint. The 181 cells in existing rows comprised **176 fields left blank by the pipeline**, three outcome-presence answers returned as null, and two corrections made after reading page images from a paper with an unreadable text layer. The team recorded other suspected problems for reviewers and retained the original answers. [Observed failure modes](LIMITATIONS.md)
+Six whole-paper extractions added rows. Three replaced preprints with their published articles. In the existing rows, Claude filled **176 blank fields**, supplied three missing outcome-presence answers, and corrected two cells after reading the page images. The team flagged other suspected problems for reviewers. [Observed limitations](LIMITATIONS.md)
 
 ## Reading and recording an answer
 
@@ -18,6 +18,6 @@ Claude used the same permitted calculations as the pipeline, such as converting 
 
 ## Attribution and verification
 
-The private recovery workbook kept whole-paper extractions on the **Papers** sheet and the affected pipeline rows on **Completed rows**. Yellow cells identified Claude’s additions and corrections. The **Claude assistance** column described each row’s changes and the points a reviewer should check. [Workbook markers](REVIEWER_GUIDANCE.md#cells-filled-by-claude-2026-11-15-to-2026-11-18)
+The private workbook has a **Papers** sheet for whole-paper extractions and a **Completed rows** sheet for existing rows. Yellow cells mark Claude’s changes. The **Claude assistance** column tells reviewers what to check. [Workbook markers](REVIEWER_GUIDANCE.md#cells-filled-by-claude-2026-11-15-to-2026-11-18)
 
 Of the 820 cells, **773** had a note identifying where in the paper the answer came from and why it was entered. **Ten** had a note for an earlier value that changed when the workbooks were combined, and **37** had no source note. The recovery workbook did not store the pipeline’s machine-readable evidence anchors for these entries. As of the December 1 reporting snapshot, the Claude-assisted cells still awaited reviewer verification and had received no Golden score. [Recovery and note accounting](FAILURE_HANDLING.md#how-claude-filled-the-gaps)

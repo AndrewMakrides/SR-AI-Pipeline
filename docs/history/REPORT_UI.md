@@ -8,4 +8,4 @@ The interface contains no diagnostics, overlays, inspection menus or review form
 
 Verification: 149 Python tests pass, including formatting, table spans, safe HTML, exact download source and publication failure checks. All five papers and the synthetic control regenerated from cached parses with parsing/OCR prohibited; both Markdown files and evidence bundles stayed unchanged. Browser checks cover formatted tables in both file variants, local figures and downloads across all six reports. Results are under `Output/formatted_report/`.
 
-See [README.md](../../README.md#prepare-a-paper) for current use instructions. Earlier audit notes describe historical interfaces and test totals.
+See [single-paper preparation](../ROUTED_EXTRACTION_DEFAULT.md#commands) for current instructions. Earlier audit notes describe historical interfaces and test totals.
