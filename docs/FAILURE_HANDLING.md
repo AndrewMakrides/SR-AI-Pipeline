@@ -102,5 +102,5 @@ The batch report lists papers set aside during preparation. The Run status sheet
 
 - The cells Claude filled have not been reviewed, graded or scored against Golden, and have no evidence anchors. The pipeline's own answers in those rows are no better checked than before.
 - "Recovered" means that a complete answer came back, not that it is right.
-- The counts are outcomes, not accuracy. For measured accuracy see the [change log](../CHANGELOG.md).
+- The counts are outcomes, not accuracy. For what the comparison with reviewer-checked rows can and cannot show, see the [Golden Set limits](GOLDEN_SET.md#limits).
 - The weaknesses behind some of these failures are still in the code: [known limits](BATCH_EXTRACTION.md#known-limits).

@@ -19,7 +19,7 @@ Output artifacts and original research sources remain local. Completeness is not
 
 ## Reviewer feedback
 
-Every round of the reviewer's feedback (2026-10-23 to 2026-10-27) is recorded with its rules in the [reviewer guidance](docs/REVIEWER_GUIDANCE.md) and, with reasons and measured effects, in the [change log](CHANGELOG.md). The field definitions themselves live in `pipeline/field_catalog.py`. One comment is still deferred: **Study ID** (Sheet1!A2, "Use the sheet with the study ids to pull these"); Study ID keeps the filename rule and no reference-ID lookup is added.
+Every round of the reviewer's feedback (2026-10-23 to 2026-10-27) is recorded with its rules in the [reviewer guidance](docs/REVIEWER_GUIDANCE.md) and, with reasons and measured effects, in the team's [change log](docs/RULE_CHANGES.md#the-change-log). The field definitions themselves live in `pipeline/field_catalog.py`. One comment is still deferred: **Study ID** (Sheet1!A2, "Use the sheet with the study ids to pull these"); Study ID keeps the filename rule and no reference-ID lookup is added.
 
 ## Versions and provenance
 
@@ -45,11 +45,11 @@ Schema **v2**, technical framework **v0** and runtime/output contracts are indep
 
 Reviewer guidance updates 44 field definitions and adds fictional examples to all 14 affected categories. New contracts are `reviewer-guidance-v1` and `reviewer-output-v1`; canonical v2 value types and evidence safeguards remain intact. See [reviewer guidance](docs/REVIEWER_GUIDANCE.md).
 
-The original full plan, intermediate schema snapshots, detailed experiment ledgers and source documents are not in the repository; on the Mac they are in a local archive outside the repository (see [repository layout](docs/REPOSITORY_LAYOUT.md)). [FIELD_DECISIONS_V2](docs/FIELD_DECISIONS_V2.md), [SCHEMA_V2_REVIEW](docs/history/SCHEMA_V2_REVIEW.md), the full dictionary below and the [current extraction catalog](schemas/v2/field_catalog_reviewer_v1.json) remain in source control. The byte-identical [original catalog](schemas/v2/field_catalog.json) remains frozen for routing and historical comparisons. See [CHANGELOG](CHANGELOG.md) for current implementation changes.
+The original full plan, intermediate schema snapshots, detailed experiment ledgers and source documents are not in the repository; on the Mac they are in a local archive outside the repository (see [repository layout](docs/REPOSITORY_LAYOUT.md)). [FIELD_DECISIONS_V2](docs/FIELD_DECISIONS_V2.md), [SCHEMA_V2_REVIEW](docs/history/SCHEMA_V2_REVIEW.md), the full dictionary below and the [current extraction catalog](schemas/v2/field_catalog_reviewer_v1.json) remain in source control. The byte-identical [original catalog](schemas/v2/field_catalog.json) remains frozen for routing and historical comparisons. The team recorded later implementation changes in its [change log](docs/RULE_CHANGES.md#the-change-log).
 
 ### Operational evidence contracts
 
-The optional clean packet presentation and lean evidence profiles were retired on 2026-10-23 after their screens showed no gain (see the [retirement decision](CHANGELOG.md#2026-10-23--one-extraction-path-the-optional-profiles-are-retired)). The contracts below are the only ones.
+The optional clean packet presentation and lean evidence profiles were retired on 2026-10-23 after their screens showed no gain. The contracts below are the only ones.
 
 The original four-category evidence contract below remains unchanged. The additive full contract extends the same population/timepoint, missingness and supplied-evidence boundaries to all categories, with typed comparator-slot associations, assessed Presence uncertainty, permitted mean-difference inputs and scientific qualifications retained in Notes. Internal code findings are now separate under `field-output-v1`. It supplies workflow attribution and leaves reviewer Verification null. Full-schema completeness and runtime audit validity are recorded separately; no failed request becomes a missing-information value. The full-stage review ledgers cover all 70 model fields on all five papers and remain outside requests.
 

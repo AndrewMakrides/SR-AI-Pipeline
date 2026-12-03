@@ -35,4 +35,4 @@ During the review the runner downloaded PDFs from Drive and could read a key fro
 
 Code version `code-2026-12-03a` added an [optional extraction host](../README.md#choose-an-extraction-host) for new batches. The dated versions above identify the original public release.
 
-The public component list omits `batch_comparison`, `comparison` and `reference_data`. The review batches record the code used when they ran, most recently `code-2026-11-07a`. [Change log](../CHANGELOG.md)
+The public component list omits `batch_comparison`, `comparison` and `reference_data`. The review batches record the code used when they ran, most recently `code-2026-11-07a`.

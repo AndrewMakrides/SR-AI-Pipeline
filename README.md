@@ -86,6 +86,6 @@ Workbook notes and the CrossRef user agent use neutral wording. Batches from pro
 
 ## Documentation
 
-[Documentation index](docs/README.md) · [Technical framework](TECHNICAL_FRAMEWORK_V0.md) · [Change log](CHANGELOG.md) · [MIT licence](LICENSE)
+[Documentation index](docs/README.md) · [Technical framework](TECHNICAL_FRAMEWORK_V0.md) · [How changes were recorded](docs/RULE_CHANGES.md#the-change-log) · [MIT licence](LICENSE)
 
 <!-- Add links to the paper and the general-purpose version when published. -->

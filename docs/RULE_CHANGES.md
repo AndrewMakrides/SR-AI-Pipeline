@@ -25,7 +25,7 @@ Record a behaviour change in `CODE_VERSION` as well. Each batch stores its compo
 2. **Edit the field once.** Change `FieldSpec.definition` or `missingness` in `pipeline/field_catalog.py`. Check the corresponding age, count, outcome or dose fields for other groups and sections. Adjust fictional examples, answer shapes and word limits if the answer format changes.
 3. **Regenerate and version the change.** Run `.venv/bin/python scripts/render_reviewer_catalog.py`. Update the versions in the table and their test pins. For changes to R1–R6, update the project plan and prompt text together. A test compares them word for word.
 4. **Check whether Jev needs different evidence.** If it does, revise the affected category’s relevance clause, bump its profile and update its routing signature. That category will need fresh paid scores on a later live run. Formatting-only changes can reuse prior scores. The original `schemas/v2/field_catalog.json` stays frozen.
-5. **Verify and record.** Test the affected rules, including any parallel fields. Record the reason and observed effect in the change log and the reviewer decision history. [Reviewer decisions](REVIEWER_GUIDANCE.md#decision-history) · [Change log](../CHANGELOG.md)
+5. **Verify and record.** Test the affected rules, including any parallel fields. Record the reason and observed effect in the change log and the reviewer decision history. [Reviewer decisions](REVIEWER_GUIDANCE.md#decision-history) · [The change log](#the-change-log)
 
 Run the offline checks from the repository root:
 
@@ -37,6 +37,18 @@ Run the offline checks from the repository root:
 ## Measuring the change
 
 During the review, the team replayed code-only changes against saved records. Prompt changes received a targeted check first, then a seven-paper comparison when shared instructions changed. Code scored structured answers. Narrative answers were graded against the paper and the reviewed answers, allowing for equivalent wording. Changes whose costs outweighed their gains were reverted. [Development benchmark and its limits](GOLDEN_SET.md)
+
+## The change log
+
+During development the team kept a change log: one dated entry for every change to a rule, a setting or the code. Each entry said what changed, the reason (usually a reviewer decision or a failed run), which versions it bumped and the measured effect on the reviewer-checked papers or on a live batch.
+
+It did three jobs:
+
+- **It kept track of changes.** The project lead and the coding assistants could see how the pipeline reached its current state without rereading the code history. It was on the coding assistants' reading list at the start of each session.
+- **It stopped mistakes being repeated.** A change that cost more than it gained was reverted, and its entry said why, so the same idea was not tried twice.
+- **It tied every setting to a measurement.** The thresholds, the output limit, the worker count and the model choices each trace back to an entry that records the trial behind them. [Production settings](../pipeline/production_profile.py) · [Results](RESULTS.md)
+
+The change log is the team's working record and is not published in this repository. Keep one for your own review: it costs a few lines per change.
 
 ## Changing Golden
 

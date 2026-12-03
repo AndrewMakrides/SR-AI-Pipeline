@@ -6,7 +6,7 @@
 
 The authoritative [15-category/74-field specification](../PROJECT_PLAN.md) and accepted decisions below retain their meanings and workbook mappings. All categories, including ordered comparator slots and attrition, are implemented. Python/openpyxl export creates new Golden-layout workbooks, preserving available fields from partial results; conversion of historical workbooks remains deferred. The original four prompt pairs retain `four-category-v2.0` and `four-category-evidence-v2.0`; other categories use the full-schema contracts and comparator-specific arm metadata where applicable. [Schema v2 review](history/SCHEMA_V2_REVIEW.md) records the version boundaries.
 
-**Historical first-four implementation — 2026-10-21.** The implementation archive records 368 offline tests and independent pre-live reviews. Both four-request baseline runs returned HTTP 401 without retries or model output. A later single-paper verification received four validated responses using the project-local credential. The [change log](../CHANGELOG.md) records subsequent validation and offline source review.
+**Historical first-four implementation — 2026-10-21.** The implementation archive records 368 offline tests and independent pre-live reviews. Both four-request baseline runs returned HTTP 401 without retries or model output. A later single-paper verification received four validated responses using the project-local credential. The team's [change log](RULE_CHANGES.md#the-change-log) recorded subsequent validation and offline source review.
 
 ## Authority and scope
 

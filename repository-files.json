@@ -4,7 +4,6 @@
   "files": [
     ".gitattributes",
     ".gitignore",
-    "CHANGELOG.md",
     "Input/.gitkeep",
     "LICENSE",
     "Output/.gitkeep",

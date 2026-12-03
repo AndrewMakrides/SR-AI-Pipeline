@@ -20,4 +20,4 @@
 
 ## Technical reference
 
-[Technical framework](../TECHNICAL_FRAMEWORK_V0.md) · [Project plan and field dictionary](../PROJECT_PLAN.md) · [Excel layout](../schemas/v2/README.md#excel-layout) · [Repository layout](REPOSITORY_LAYOUT.md) · [Change log](../CHANGELOG.md) · [Historical records](history/README.md)
+[Technical framework](../TECHNICAL_FRAMEWORK_V0.md) · [Project plan and field dictionary](../PROJECT_PLAN.md) · [Excel layout](../schemas/v2/README.md#excel-layout) · [Repository layout](REPOSITORY_LAYOUT.md) · [How changes were recorded](RULE_CHANGES.md#the-change-log) · [Historical records](history/README.md)

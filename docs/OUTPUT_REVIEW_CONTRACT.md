@@ -2,7 +2,7 @@
 
 The output contract (`pipeline/output_contract.py`; its version is in each run's `components` block) separates returned answers, code checks and source review. Schema **v2**, framework **v0**, field meanings, editable extraction prompts and request schemas are unchanged. The normal execution profile covers all 15 categories with lean Jev packets, four workers, low reasoning on Qwen and the Comparator Group 2 gate. [Default operation](ROUTED_EXTRACTION_DEFAULT.md).
 
-`raw_evidence` remains verbatim. Unknown/malformed declarations remain available to the comparator gate. Metadata failures cannot erase reported answers; rejected calculations cannot complete unfinished placeholders. Contract identity is frozen in preparation and persists in runtime/recovery reports. The optional lean evidence profile was retired on 2026-10-23 ([retirement decision](../CHANGELOG.md#2026-10-23--one-extraction-path-the-optional-profiles-are-retired)).
+`raw_evidence` remains verbatim. Unknown/malformed declarations remain available to the comparator gate. Metadata failures cannot erase reported answers; rejected calculations cannot complete unfinished placeholders. Contract identity is frozen in preparation and persists in runtime/recovery reports. The optional lean evidence profile was retired on 2026-10-23.
 
 ## Answer retention
 

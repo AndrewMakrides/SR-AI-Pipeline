@@ -1,6 +1,6 @@
 # Historical records
 
-These documents record decisions and milestones as they stood when written. Versions, settings, test counts and "current" statements in them are out of date. For the current pipeline read the [README](../../README.md), the [project plan](../../PROJECT_PLAN.md), the [technical framework](../../TECHNICAL_FRAMEWORK_V0.md) and the [change log](../../CHANGELOG.md).
+These documents record decisions and milestones as they stood when written. Versions, settings, test counts and "current" statements in them are out of date. For the current pipeline read the [README](../../README.md), the [project plan](../../PROJECT_PLAN.md) and the [technical framework](../../TECHNICAL_FRAMEWORK_V0.md).
 
 | Document | What it records |
 |---|---|

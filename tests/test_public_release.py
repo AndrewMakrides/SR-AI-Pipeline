@@ -128,7 +128,7 @@ def test_the_public_documents_exist_and_name_no_removed_command():
     golden = (ROOT / "docs/GOLDEN_SET.md").read_text()
     for heading in ("## What it is", "## How ours was built", "## How it was used", "## Limits"):
         assert heading in golden
-    current = [f for f in TRACKED if f.endswith(".md") and not f.startswith("docs/history/") and f != "CHANGELOG.md"]
+    current = [f for f in TRACKED if f.endswith(".md") and not f.startswith("docs/history/")]
     for f in current:
         text = (ROOT / f).read_text()
         if f == "README.md":
