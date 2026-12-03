@@ -144,6 +144,8 @@ The fixed layout has two comparator slots in addition to Meditation and Control.
 
 ### Filename Study IDs and permitted calculations
 
+Where this section or the field dictionary below differs from the [current extraction catalog](schemas/v2/field_catalog_reviewer_v1.json), the catalog is current. For example, a female count is now derived by rounding the group percentage to the nearest whole number ([reviewer guidance](docs/REVIEWER_GUIDANCE.md)).
+
 **Study ID.** Use only an explicit review identifier in the selected PDF filename. For example, `study_id_004536_paper.pdf` supplies `"004536"`. A numeric-only filename such as `4536.pdf` supplies `"4536"` only when established as a review ID. Author/year, DOI-style or generic filenames supply null. Multiple plausible IDs remain null with a note. Internal content hashes, run IDs and the historical Golden comparison crosswalk are separate and are not fallback ID sources.
 
 **Baseline-sum permission, unchanged.** A total may be calculated only from complete, known, non-overlapping groups at the same baseline when a baseline total is needed and not explicitly reported. Do not sum later analyzed samples, repeated crossover observations, overlapping subgroups or incomplete groups. Preserve a reported total and note any incompatible group sum. This permission does not force the selected reported total to be baseline, displace another clearly identified reported sample, authorize arbitrary timepoint sums or require N/R solely because baseline is unavailable. Store a derived integer with its inputs, population and calculation in Notes/evidence. No allocation-ratio or general follow-up/dose conversion is added.

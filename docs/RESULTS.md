@@ -81,7 +81,7 @@ Comparator group 2 had a saved request for 103 papers. Its share is calculated o
 | Step in the private review | Count |
 |---|---:|
 | Papers with a retained pipeline extraction | 460 |
-| Add 36 reviewed Golden rows to the private master | 496 rows |
+| Add the 36 Golden rows to the private master | 496 rows |
 | Add six papers that had no row before Claude’s extraction | 502 rows |
 | Reconcile five studies represented twice | **497 distinct studies** |
 

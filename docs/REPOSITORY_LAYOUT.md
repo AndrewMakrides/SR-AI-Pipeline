@@ -22,7 +22,7 @@ Never stage source PDFs, Golden answers, saved responses, caches, credentials, g
 
 ## Release compatibility
 
-During the review the runner downloaded PDFs from Drive and could read a key from the owner’s shell profile. The public runner reads local PDFs and takes the key from the process environment. The public release omits the scoring tools, private paper registry and seven fixture files. It checks for repeats against batch records, and the master contains only pipeline rows marked “Pipeline: not reviewed”. [Public release differences](../README.md#differences-from-the-pipeline-as-run)
+During the review the runner downloaded PDFs from Drive and could read a key from the project lead’s shell profile. The public runner reads local PDFs and takes the key from the process environment. The public release omits the scoring tools, private paper registry and seven fixture files. It checks for repeats against batch records, and the master contains only pipeline rows marked “Pipeline: not reviewed”. [Public release differences](../README.md#differences-from-the-pipeline-as-run)
 
 | Component | Private code on 1 December 2026 | Public release on 2 December 2026 |
 |---|---|---|

@@ -1,8 +1,8 @@
-# How the Golden Set shaped the extraction prompts
+# How the Golden Data Set shaped the extraction prompts
 
 ## What it is
 
-The **Golden Set** paired the review’s workbook schema with the answers reviewers expected from selected papers. We used it to design the extraction calls. When the model and a reviewer read the same passage differently, we asked what distinction the reviewer had made and how the model could apply it to the next paper. Those decisions shaped field definitions, shared recording rules and instructions for exceptions. The resulting prompts carried general rules and fictional examples. The private workbook supplied the expected answers when we checked each run.
+The **Golden Data Set** paired the review’s workbook schema with the answers reviewers expected from selected papers. It is the ground truth the model was tested against: the Golden workbook and its rows, which reviewers extracted by hand or checked against the paper. (Earlier design documents use “ground truth” for the field questionnaire, which fixed what each field means.) We used it to design the extraction calls. When the model and a reviewer read the same passage differently, we asked what distinction the reviewer had made and how the model could apply it to the next paper. Those decisions shaped field definitions, shared recording rules and instructions for exceptions. The resulting prompts carried general rules and fictional examples. The private workbook supplied the expected answers when we checked each run.
 
 ## From a checked answer to an instruction
 

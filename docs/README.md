@@ -4,7 +4,7 @@
 
 - [Results](RESULTS.md) covers what the 460 papers studied, how many fields the pipeline filled, what it cost, and why the team switched models.
 - [Observed limitations](LIMITATIONS.md) explains which PDFs were too large and which calls failed repeatedly. [Failure handling](FAILURE_HANDLING.md) gives the full counts.
-- [Claude-assisted recovery](CLAUDE_ASSISTANCE.md) explains how the team filled missing data and marked it for verification. [The Golden Set](GOLDEN_SET.md) shows how reviewer decisions became field definitions, exceptions and questions for the model.
+- [Claude-assisted recovery](CLAUDE_ASSISTANCE.md) explains how the team filled missing data and marked it for verification. [The Golden Data Set](GOLDEN_SET.md) shows how reviewer decisions became field definitions, exceptions and questions for the model.
 
 ## Run the pipeline
 

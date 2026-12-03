@@ -96,7 +96,7 @@ Excel export writes one row per unique PDF hash in the exact A:BV layout plus Ru
 
 ## Verification and local archives
 
-The clean-checkout test suite (every `tests/test_*.py`, 1,125 tests) uses synthetic sources and injected clients with the network blocked. It covers the production profile, source integrity, figure limits, field retention, the condition vocabulary, study identity, the inclusion check, comparator gating, concurrency, transport and workbook export.
+The clean-checkout test suite (every `tests/test_*.py`, 1,198 tests) uses synthetic sources and injected clients with the network blocked. It covers the production profile, source integrity, figure limits, field retention, the condition vocabulary, study identity, the inclusion check, comparator gating, concurrency, transport and workbook export.
 
 See [repository boundaries](docs/REPOSITORY_LAYOUT.md), [batch operation](docs/BATCH_EXTRACTION.md), [output contract](docs/OUTPUT_REVIEW_CONTRACT.md), [reviewer guidance](docs/REVIEWER_GUIDANCE.md) and [schema resources](schemas/v2/README.md). The team recorded each change, with its reason and measured effect, in a [change log](docs/RULE_CHANGES.md#the-change-log).
 

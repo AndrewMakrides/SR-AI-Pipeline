@@ -72,7 +72,7 @@ One more paper was supplied outside the pool and extracted by Claude. The nine p
 
 ## How Claude filled the gaps
 
-Claude here means Claude Code, working at the owner's request between 2026-11-15 and 2026-11-18, with no model call through the pipeline. It filled 820 cells: 639 in the nine papers (71 each) and 181 in the 35 rows. The 181 are the 176 missing fields, three Presence answers the model had returned as null, and two answers corrected in the paper with the unreadable text layer.
+Claude here means Claude Code, working at the project lead's request between 2026-11-15 and 2026-11-18, with no model call through the pipeline. It filled 820 cells: 639 in the nine papers (71 each) and 181 in the 35 rows. The 181 are the 176 missing fields, three Presence answers the model had returned as null, and two answers corrected in the paper with the unreadable text layer.
 
 - **Source.** Only the paper, under the same field rules, word limits and N/A and N/R conventions the pipeline uses. Page images were read where the text layer was unreadable.
 - **Arithmetic.** Only the conversions the rules allow (a percentage of a group to a count, a group minus the reported men).
@@ -102,5 +102,5 @@ The batch report lists papers set aside during preparation. The Run status sheet
 
 - The cells Claude filled have not been reviewed, graded or scored against Golden, and have no evidence anchors. The pipeline's own answers in those rows are no better checked than before.
 - "Recovered" means that a complete answer came back, not that it is right.
-- The counts are outcomes, not accuracy. For what the comparison with reviewer-checked rows can and cannot show, see the [Golden Set limits](GOLDEN_SET.md#limits).
+- The counts are outcomes, not accuracy. For what the comparison with reviewer-checked rows can and cannot show, see the [Golden Data Set limits](GOLDEN_SET.md#limits).
 - The weaknesses behind some of these failures are still in the code: [known limits](BATCH_EXTRACTION.md#known-limits).

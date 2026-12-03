@@ -49,7 +49,7 @@ The dated tables preserve the reviewers’ decisions and later revisions. Use th
 
 The first round, implemented on 2026-10-23 from the private `Feedback/reviewer_dataset.xlsm` (27 commented cells, 32 individual comments) and `Feedback/New rules.docx`. It changed extraction guidance and reviewer presentation; it made no new model or Jev calls and rewrote no earlier results.
 
-At the time the owner's instruction deferred both Study ID and DOI. Study ID is still the filename only. The DOI deferral ended on 2026-10-25.
+At the time the project lead's instruction deferred both Study ID and DOI. Study ID is still the filename only. The DOI deferral ended on 2026-10-25.
 
 | Rule | Workbook comments | Implemented behavior |
 |---|---|---|
@@ -170,7 +170,7 @@ R4 was brought into line with the field definitions (means, effect sizes, p-valu
 - The non-English exclusion is ignored: every article was vetted for language before screening.
 - The review's search list of included conditions is not exhaustive (`eligibility_criteria.SEARCH_CONDITIONS`; its conditions are parents in `pipeline/condition_vocabulary.py`).
 
-Twenty rows of the batch of 2026-11-04 carry `inclusion_judgement_not_performed`: no call was made for them. Their extracted values remain available for review.
+Twenty rows of the batch of 2026-11-04 carry `inclusion_judgement_not_performed`: the criteria version changed after their inclusion request, so the saved model judgement was not reused and code rules alone decided column I. Their extracted values remain available for review.
 
 </details>
 

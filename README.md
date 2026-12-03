@@ -2,7 +2,9 @@
 
 This is the pipeline we used for a systematic review of meditation interventions. Give it a folder of research PDFs and it produces an Excel workbook with one row per paper. It reads each PDF locally, uses Jev to select relevant passages, then asks an extraction model to fill the workbook. The fields and inclusion criteria are specific to this review.
 
-Use the [tagged release](https://github.com/AndrewMakrides/SR-AI-Pipeline/tree/public-release-2026-12-02) to cite the code. We keep this repository as a record of that review.
+Use the [tagged release](https://github.com/AndrewMakrides/SR-AI-Pipeline/tree/public-release-2026-12-03) to cite the code. We keep this repository as a record of that review.
+
+The reviewers first tried off-the-shelf AI tools on individual PDFs. Each paper used many tokens, the process was slow and it could not scale to hundreds of papers, so the project lead built this pipeline. To run your own review, use the general version, [review-pipeline](https://github.com/AndrewMakrides/review-pipeline), where the fields, rules and settings are text files.
 
 ## Results from the review
 
@@ -12,7 +14,7 @@ DeepSeek V4.1 Flash on Nebius Token Factory extracted 425 of those papers. After
 
 ## How to read the rules
 
-We designed the extraction prompts using the **Golden Set**, which paired the workbook schema with reviewer-checked answers for selected papers. Disagreements showed us where a field needed a clearer definition or an exception, such as how to record a hospitalisation mentioned only as a reason for withdrawal. [How the Golden Set shaped the prompts](docs/GOLDEN_SET.md)
+We designed the extraction prompts using the **Golden Data Set**, which paired the workbook schema with reviewer-checked answers for selected papers. Disagreements showed us where a field needed a clearer definition or an exception, such as how to record a hospitalisation mentioned only as a reason for withdrawal. [How the Golden Data Set shaped the prompts](docs/GOLDEN_SET.md)
 
 | If you want to know… | Read |
 |---|---|
@@ -88,4 +90,4 @@ Workbook notes and the CrossRef user agent use neutral wording. Batches from pro
 
 [Documentation index](docs/README.md) · [Technical framework](TECHNICAL_FRAMEWORK_V0.md) · [How changes were recorded](docs/RULE_CHANGES.md#the-change-log) · [MIT licence](LICENSE)
 
-<!-- Add links to the paper and the general-purpose version when published. -->
+<!-- Add a link to the paper when it is published. -->

@@ -26,6 +26,8 @@ The 464 runs covered 6,960 paper–category combinations, including skips. Four 
 | Some returned fields were unreadable | 20 | The pipeline kept readable sibling fields. One category recovered automatically. | 28 fields across 19 papers. |
 | A later answer contradicted an earlier finding that Comparator Group 2 was absent | 4 | The pipeline withdrew the four conditional N/A values in each affected row. | 16 fields across four papers. |
 
-The timeout paper also had output-limit failures, so summing the paper counts would count it twice. Across all 231 categories that needed handling, 138 recovered automatically, 42 belonged to superseded runs, and 51 left the 176 blank fields. The extraction-field count excludes the separate inclusion judgment in column I. [Full call accounting](FAILURE_HANDLING.md#failed-calls)
+The timeout paper also had output-limit failures, so summing the paper counts would count it twice. The table leaves out 37 cases with no lasting effect: 12 rate-limit, connection and server errors that recovered, and 25 in interrupted runs that were run again. Across all 231 categories that needed handling, 138 recovered automatically, 42 belonged to superseded runs, and 51 left the 176 blank fields. The extraction-field count excludes the separate inclusion judgment in column I. [Full call accounting](FAILURE_HANDLING.md#failed-calls)
+
+These counts are outcomes, not accuracy: the review had no held-out set of checked papers, so accuracy on new papers was not measured. [What the Golden Data Set can and cannot show](GOLDEN_SET.md#limits)
 
 Claude read the source papers under the same extraction rules and schema to fill the gaps. The recovery workbook records the changes separately from the pipeline output. [Claude assistance](CLAUDE_ASSISTANCE.md) · [Results](RESULTS.md)
