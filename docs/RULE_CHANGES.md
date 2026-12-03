@@ -21,7 +21,7 @@ Record a behaviour change in `CODE_VERSION` as well. Each batch stores its compo
 
 ## The procedure for a field rule
 
-1. **Describe the error.** Identify the field and why the old wording failed. The revised rule should also work for another paper. Use fictional examples in prompts and keep reviewer comments in the decision record.
+1. **Start with the reviewer’s decision.** Compare the reviewer’s expected answer with the paper and the answer the model returned. During the study, the expected answer came from the private Golden workbook. Identify the distinction the field wording missed. The revised rule should also work for another paper. Use fictional examples in prompts and keep reviewer comments in the decision record.
 2. **Edit the field once.** Change `FieldSpec.definition` or `missingness` in `pipeline/field_catalog.py`. Check the corresponding age, count, outcome or dose fields for other groups and sections. Adjust fictional examples, answer shapes and word limits if the answer format changes.
 3. **Regenerate and version the change.** Run `.venv/bin/python scripts/render_reviewer_catalog.py`. Update the versions in the table and their test pins. For changes to R1–R6, update the project plan and prompt text together. A test compares them word for word.
 4. **Check whether Jev needs different evidence.** If it does, revise the affected category’s relevance clause, bump its profile and update its routing signature. That category will need fresh paid scores on a later live run. Formatting-only changes can reuse prior scores. The original `schemas/v2/field_catalog.json` stays frozen.

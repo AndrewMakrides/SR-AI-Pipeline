@@ -12,6 +12,8 @@ DeepSeek V4.1 Flash on Nebius Token Factory extracted 425 of those papers. After
 
 ## How to read the rules
 
+We designed the extraction prompts using the **Golden Set**, which paired the workbook schema with reviewer-checked answers for selected papers. Disagreements showed us where a field needed a clearer definition or an exception, such as how to record a hospitalisation mentioned only as a reason for withdrawal. [How the Golden Set shaped the prompts](docs/GOLDEN_SET.md)
+
 | If you want to know… | Read |
 |---|---|
 | Which passages Jev looks for | The [frozen catalog](schemas/v2/field_catalog.json) supplies the original field wording for passage selection. |
@@ -80,7 +82,7 @@ The research PDFs, reference answers (the “Golden” workbook), run outputs an
 | A private registry matched papers to reviewed answers for scoring and included reviewed rows in the master workbook. | Reports and the master workbook use pipeline rows only. For byte-identical PDFs, the first path in sorted order supplies the paper label. That can change labels in reports and `--only` selections. |
 | Five benchmark papers had manually pinned table selections. | Those papers use the default table handling. Other papers retain their table identities. |
 
-Workbook notes and the CrossRef user agent use neutral wording. Batches from protocols v1.1 and v1.2 still support offline export and reporting. [Golden reference set](docs/GOLDEN_SET.md) · [Release and version details](docs/REPOSITORY_LAYOUT.md#release-compatibility)
+Workbook notes and the CrossRef user agent use neutral wording. Batches from protocols v1.1 and v1.2 still support offline export and reporting. [Release and version details](docs/REPOSITORY_LAYOUT.md#release-compatibility)
 
 ## Documentation
 

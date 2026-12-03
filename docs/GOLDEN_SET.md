@@ -1,8 +1,19 @@
-# The Golden answer set
+# How the Golden Set shaped the extraction prompts
 
 ## What it is
 
-Golden was the reviewed answer set used as the development benchmark for this review. It held 36 rows, of which 29 qualified for extraction-field scoring. Five rows lacked a PDF, one was unverified and one was excluded. The excluded row also counted in the separate column I inclusion-agreement tally, alongside the 29 verified rows. The workbook and the matching and scoring tools are not included in this public copy.
+The **Golden Set** paired the review’s workbook schema with the answers reviewers expected from selected papers. We used it to design the extraction calls. When the model and a reviewer read the same passage differently, we asked what distinction the reviewer had made and how the model could apply it to the next paper. Those decisions shaped field definitions, shared recording rules and instructions for exceptions. The resulting prompts carried general rules and fictional examples. The private workbook supplied the expected answers when we checked each run.
+
+## From a checked answer to an instruction
+
+- **What belongs in Adverse effects?** Comparison with the checked rows showed that the model counted deaths mentioned only in participant flow as adverse effects. The team narrowed the instruction for deaths and hospitalisations. If the authors give the event only as a reason for withdrawal, it goes in Attrition. If they discuss it as a safety event, it belongs in Adverse effects. Alex later confirmed that distinction. [Reviewer decision history](REVIEWER_GUIDANCE.md#decision-history)
+- **What should the inclusion call ask?** The model flagged a population concern on a reviewed case because participants also had a comorbid condition. The reviewers had already agreed that a qualifying chronic physical condition could coexist with a condition from an excluded class. The team wrote that decision into the population question so it would apply across diagnoses. [Recorded change to the inclusion question](../CHANGELOG.md#2026-11-03--cognitive-tests-are-psychological-comorbidity-does-not-exclude-full-schema-v221-comparator-arm-handoff-v121-full-schema-runtime-v222-eligibility-criteria-v15)
+
+A change in what counts as an answer goes in the extractor’s instructions. A change in which passages count as evidence belongs in Jev’s relevance description. The field catalog feeds the extractor’s instructions and the descriptions in its response schema. [Where each kind of rule lives](RULE_CHANGES.md#where-each-kind-of-rule-lives)
+
+## What was scored
+
+The workbook held 36 rows, of which 29 qualified for extraction-field scoring. Five rows lacked a PDF, one was unverified and one was excluded. The excluded row also counted in the separate column I inclusion-agreement tally, alongside the 29 verified rows. The workbook and the matching and scoring tools are not included in this public copy.
 
 ## How ours was built
 
