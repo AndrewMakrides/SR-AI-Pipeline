@@ -200,7 +200,7 @@ def _practice_rule(kind):
         before = kind[:match.start()]
         # A movement word directly followed by a meditation word names a meditation tradition ("Raja yoga
         # meditation", batch 3, 2026-11-04), not the movement practice: never a firm No, always a concern
-        # (Yes*) so a reviewer checks that meditation is the primary practice (Andrew, 2026-11-04).
+        # (Yes*) so a reviewer checks that meditation is the primary practice (project lead, 2026-11-04).
         if label == "movement-based practice" and _MEDITATION_WORDS.match(kind[match.end():].lstrip(" -")):
             return {"check": "intervention", "fields": "AD",
                     "reason": f"{match.group(0).lower()} named with meditation; check meditation is the primary practice"}

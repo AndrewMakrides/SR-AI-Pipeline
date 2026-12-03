@@ -91,9 +91,9 @@ Six workbook comments on the 5-paper delivery, then the return feedback and the 
 | Untested and conflicting verdicts | Outcomes (AU, BA, neural) | An untested comparison is reported as the authors' interpretation "not tested statistically"; when the authors' verdict disagrees with their statistic, both are given and the conflict noted (reviewer answers 4 and 5, 2026-10-25). |
 | Comma lists | Type fields and characteristics lists | Comma-separated names, never "and" or semicolons; the output contract normalises separators and flags a top-level "and" for review. |
 
-### Second-batch review (Alex Makrides and Mia Riedel, 2026-10-30 to 2026-11-02)
+### Second-batch review (2026-10-30 to 2026-11-02)
 
-Source: the reviewed workbooks (`golden_reviewed_v1.xlsx`, then `golden_reviewed_v2.xlsx` with the comments applied) and Alex's Google Doc "Notes for model changes". Code: `reviewer-conventions-v2`, `study-identity-v1.4`. Prompts: `full-schema-v2.22` / `comparator-arm-handoff-v1.22`, `recording-rules-v1.3`, `golden-length-v3`, Jev clauses `jev-v2.2` to `jev-v2.4` (2026-11-02). Benchmark `golden-reviewed-v4` (2026-11-03). The reviewers' dropdown lists live in `pipeline/reviewer_vocabulary.py`, shared by the prompts and the code.
+Source: the reviewed workbooks (`golden_reviewed_v1.xlsx`, then `golden_reviewed_v2.xlsx` with the comments applied) and one reviewer’s “Notes for model changes”. Code: `reviewer-conventions-v2`, `study-identity-v1.4`. Prompts: `full-schema-v2.22` / `comparator-arm-handoff-v1.22`, `recording-rules-v1.3`, `golden-length-v3`, Jev clauses `jev-v2.2` to `jev-v2.4` (2026-11-02). Benchmark `golden-reviewed-v4` (2026-11-03). The reviewers' dropdown lists live in `pipeline/reviewer_vocabulary.py`, shared by the prompts and the code.
 
 | Rule | Columns | Where |
 |---|---|---|

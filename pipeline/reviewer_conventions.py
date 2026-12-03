@@ -1,6 +1,6 @@
 """Reviewer wording conventions and cross-column checks applied to a sealed record's cells.
 
-Source: the reviewed second-batch workbook (golden_reviewed_v1) and Alex Makrides'
+Source: the reviewed second-batch workbook (golden_reviewed_v1) and one reviewer's
 "Notes for model changes" (2026-10-30 to 2026-11-02): "CONSISTENCY across entries for
 terms in columns with drop downs!". The reviewers retyped 18 control types and 9
 countries by hand; this step does the same mapping in code so every paper agrees
@@ -83,7 +83,7 @@ OUTCOME_FIELDS = (("psychological_measures", "psychological_outcomes"), ("biolog
                   ("neural_measures", "neuroimaging_outcomes"))
 
 
-# A minimally adapted common programme takes the common name (Alex's notes, 2026-10-30: "MBCT-brief" is MBCT).
+# A minimally adapted common programme takes the common name (reviewer notes, 2026-10-30: "MBCT-brief" is MBCT).
 _ADAPTATION = r"(?:brief|adapted|modified|abbreviated|shortened|short|lite|online|virtual|remote|telehealth|tele|digital|web-based|internet-delivered|app-based|e)"
 _ADAPTED_COMMON = re.compile(r"^(?:" + _ADAPTATION + r"[\s-]+)*(MBSR|MBCT)(?:[\s-]+" + _ADAPTATION + r"|\s*\(" + _ADAPTATION + r"\))*$",
                              re.IGNORECASE)
@@ -189,7 +189,7 @@ def apply(values, *, identity=None):
             excluded = [c for c, s in statuses.items() if s == "excluded"]
             details = participants.get("chronic_condition_details")
             details = details.lower() if isinstance(details, str) else ""
-            # A comorbidity already described in Details leaves Type (Alex's notes: "HIV comorbid with
+            # A comorbidity already described in Details leaves Type (reviewer notes: "HIV comorbid with
             # depression or chronic pain": depression and chronic pain go in the second column).
             moved = [c for c in excluded if c.lower() in details]
             if moved:
@@ -253,7 +253,7 @@ def _uncontrolled(values):
 
 def _single_control_set(values, change, findings):
     """Control columns hold N/A, not N/R, in a single-arm study, and a control group that repeats the
-    meditation group is reported once (Alex's notes: one set of columns; uncontrolled means N/A)."""
+    meditation group is reported once (reviewer notes: one set of columns; uncontrolled means N/A)."""
     if _uncontrolled(values):
         for category in ("control_group", "control_condition"):
             for field, value in list((values.get(category) or {}).items()):
@@ -272,7 +272,7 @@ def _single_control_set(values, change, findings):
 
 
 def uncontrolled_control_findings(values):
-    """An uncontrolled (single-arm) study should have N/A in every control column (Alex, 2026-10-30, Deo AG)."""
+    """An uncontrolled (single-arm) study should have N/A in every control column (reviewer feedback, 2026-10-30, Deo AG)."""
     if not _uncontrolled(values):
         return []
     out = []

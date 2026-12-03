@@ -94,7 +94,7 @@ def test_comparator_prompts_exclude_the_control_arm(category):
     ("psychological_measures", "give both and note the conflict"),
     ("phenomenological_assessment", "a bare mention that a qualitative component existed, with no method described, is N/R"),
     ("comparator_condition", "the same terms as the control condition (TAU, Wait-listed)"),
-    # Second-batch reviewer notes (Alex Makrides, "Notes for model changes", 2026-10-30), prompt round 2026-11-02.
+    # Second-batch reviewer feedback ("Notes for model changes", 2026-10-30), prompt round 2026-11-02.
     ("meditation_intervention", "so the time spent on meditation practice is visible"),
     ("meditation_intervention", "takes that full name followed by its acronym in parentheses"),
     ("meditation_intervention", "keeps that name exactly as the authors write it"),

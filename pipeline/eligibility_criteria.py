@@ -1,6 +1,6 @@
 """The review's inclusion and exclusion criteria, as data.
 
-The reviewer's document (Inclusion_Exclusion.docx, Alex Makrides, 2026-10-27) is
+The reviewer's document (Inclusion_Exclusion.docx, 2026-10-27) is
 kept verbatim here and split into the checks the eligibility step applies. A
 change to the criteria is an edit to this file, the same way the condition
 vocabulary works; the version below travels with every record the step writes.
@@ -11,7 +11,7 @@ pipeline's questions are kept in ANSWERS and shown to the model after the text.
 """
 
 VERSION = "eligibility-criteria-v1.5"
-SOURCE = "Inclusion_Exclusion.docx (Alex Makrides, 2026-10-27)"
+SOURCE = "Inclusion_Exclusion.docx (reviewer, 2026-10-27)"
 
 INCLUSION_TEXT = (
     "The inclusion criteria for study design are randomized controlled trials, observational studies, "
@@ -67,7 +67,7 @@ SEARCH_CONDITIONS = (
     "chronic prostatitis", "haemophilia", "muscular dystrophy", "myasthenia gravis", "myositis", "thalassaemia", "scleroderma",
 )
 
-# The reviewer's answers (Google Doc "Inclusion/Exclusion Questions for Alex", 2026-10-27) that
+# The reviewer's answers (inclusion and exclusion follow-up, 2026-10-27) that
 # refine the document; the model sees them after the two paragraphs.
 ANSWERS = (
     "A small breathing or relaxation component beside meditation does not exclude a study; a study is "

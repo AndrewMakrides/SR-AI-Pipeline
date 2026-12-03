@@ -6,7 +6,7 @@ The **Golden Set** paired the review’s workbook schema with the answers review
 
 ## From a checked answer to an instruction
 
-- **What belongs in Adverse effects?** Comparison with the checked rows showed that the model counted deaths mentioned only in participant flow as adverse effects. The team narrowed the instruction for deaths and hospitalisations. If the authors give the event only as a reason for withdrawal, it goes in Attrition. If they discuss it as a safety event, it belongs in Adverse effects. Alex later confirmed that distinction. [Reviewer decision history](REVIEWER_GUIDANCE.md#decision-history)
+- **What belongs in Adverse effects?** Comparison with the checked rows showed that the model counted deaths mentioned only in participant flow as adverse effects. The team narrowed the instruction for deaths and hospitalisations. If the authors give the event only as a reason for withdrawal, it goes in Attrition. If they discuss it as a safety event, it belongs in Adverse effects. A reviewer later confirmed that distinction. [Reviewer decision history](REVIEWER_GUIDANCE.md#decision-history)
 - **What should the inclusion call ask?** The model flagged a population concern on a reviewed case because participants also had a comorbid condition. The reviewers had already agreed that a qualifying chronic physical condition could coexist with a condition from an excluded class. The team wrote that decision into the population question so it would apply across diagnoses. [Recorded change to the inclusion question](../CHANGELOG.md#2026-11-03--cognitive-tests-are-psychological-comorbidity-does-not-exclude-full-schema-v221-comparator-arm-handoff-v121-full-schema-runtime-v222-eligibility-criteria-v15)
 
 A change in what counts as an answer goes in the extractor’s instructions. A change in which passages count as evidence belongs in Jev’s relevance description. The field catalog feeds the extractor’s instructions and the descriptions in its response schema. [Where each kind of rule lives](RULE_CHANGES.md#where-each-kind-of-rule-lives)
@@ -17,12 +17,12 @@ The workbook held 36 rows, of which 29 qualified for extraction-field scoring. F
 
 ## How ours was built
 
-The workbook contained 16 original Golden rows, some edited by the reviewers, and 20 rows that began as pipeline output and were then checked by Alex and Mia. Four frozen versions recorded the review:
+The workbook contained 16 original Golden rows, some edited by the reviewers, and 20 rows that began as pipeline output and were then checked by both reviewers. Four frozen versions recorded the review:
 
 1. The reviewed workbook.
 2. The changes the reviewers' cell comments asked for, applied to the cells in pipeline format, with no reviewer wording, names or instructions in cell values.
 3. Their answers on recording conventions.
-4. Alex's answers on adverse effects.
+4. One reviewer’s answers on adverse effects.
 
 Earlier versions were never edited. A further reviewer answer made a new version.
 

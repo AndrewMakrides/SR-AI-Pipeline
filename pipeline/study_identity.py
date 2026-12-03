@@ -306,9 +306,9 @@ def _missing(value):
 def registry_fill(values, identity):
     """Fill an N/R publication year or journal from the matched CrossRef record (reviewer, 2026-10-30).
 
-    Alex: "year available in pdf, not sure why it initially didnt find it" and the same for the
-    journal. Only an answer the extraction returned as N/R is filled (an unextracted field stays unextracted); the year is the journal issue year (answer 6,
-    2026-10-25), else the issued year. Returns [(key, finding)] for what it wrote.
+    A reviewer found that the PDF gave the year and journal, although the extraction missed them.
+    Fill only fields returned as N/R. Use the journal issue year (answer 6,
+    2026-10-25), falling back to the issued year. Returns [(key, finding)] for what it wrote.
     """
     crossref = identity.get("crossref") or {}
     if not crossref:

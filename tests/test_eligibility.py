@@ -465,7 +465,7 @@ def test_the_reviewer_answers_reach_the_model_and_the_vocabulary():
 
 def test_a_movement_word_naming_a_meditation_tradition_is_flagged_not_excluded():
     # Raja yoga meditation (Brahma Kumaris) is seated meditation; batch 3, 2026-11-04, was a firm No on the word
-    # alone. Andrew, 2026-11-04: Yes* so a reviewer checks that meditation is the primary practice.
+    # alone. Project lead, 2026-11-04: Yes* so a reviewer checks that meditation is the primary practice.
     rules = eligibility.rule_findings(with_cells(AD="Raja yoga meditation"))
     assert rules == [{"check": "intervention", "fields": "AD",
                       "reason": "yoga named with meditation; check meditation is the primary practice"}]
@@ -478,7 +478,7 @@ def test_a_movement_word_naming_a_meditation_tradition_is_flagged_not_excluded()
 
 def test_yoga_nidra_is_flagged_as_meditation_not_excluded_as_movement():
     # Yoga Nidra (iRest) is a guided meditation done lying still; batch-20261107-150papers had two firm Nos
-    # on the word "yoga" alone ("Yoga Nidra"; "Chair yoga Nidra and meditation"). Andrew, 2026-11-07: Yes*.
+    # on the word "yoga" alone ("Yoga Nidra"; "Chair yoga Nidra and meditation"). Project lead, 2026-11-07: Yes*.
     for cell in ("Yoga Nidra", "Yoga Nidra (iRest)", "Chair yoga Nidra and meditation", "yoga-nidra"):
         rules = eligibility.rule_findings(with_cells(AD=cell))
         assert rules == [{"check": "intervention", "fields": "AD",

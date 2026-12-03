@@ -1,5 +1,7 @@
 """The public copy: no reviewed answer set, its paper list or the code that scored against it."""
+import hashlib
 import json
+import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -101,10 +103,14 @@ def test_table_identities_stay_as_the_private_project_ran_them(tmp_path, monkeyp
     assert bundle_ids(used, "used")   # the made-up paper has a table
 
 
-def test_no_message_sends_the_user_to_a_named_person():
+def test_public_recovery_messages_omit_the_former_contact_and_private_drive():
     from pipeline import failure_notes, source_checks
-    text = Path(failure_notes.__file__).read_text() + Path(source_checks.__file__).read_text()
-    assert "Andrew" not in text
+
+    # Retain the original contact-name regression without publishing the name in this test.
+    former_contact = "d979885447a413abb6d606a5d0f45c3b7809e6fde2c83f0df3426f1fc9bfed97"
+    for module in (failure_notes, source_checks):
+        words = re.findall(r"[A-Z]?[a-z]+|[A-Z]+", Path(module.__file__).read_text())
+        assert all(hashlib.sha256(word.lower().encode()).hexdigest() != former_contact for word in words)
     assert "Drive" not in Path(source_checks.__file__).read_text()
 
 

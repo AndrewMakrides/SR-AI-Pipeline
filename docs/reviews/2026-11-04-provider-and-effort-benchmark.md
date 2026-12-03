@@ -8,7 +8,7 @@ On 2026-11-04 the team compared alternatives to its production model, DeepSeek V
 - **Fixed for every run:** prompts `full-schema-v2.22`, lean Jev packets (routing cached, zero new Jev calls after the first run), temperature 0, 16k output cap with one low-effort retry, four extraction workers unless stated, code `code-2026-11-04b`.
 - **Varied:** provider (Nebius or the Vercel AI Gateway), upstream host behind the gateway, model snapshot, reasoning-effort label, worker count.
 - **Scoring:** 105 structured cells per seven papers (counts, years, presence flags, comparator types) are matched by code. 385 text cells are first matched exactly or after normalisation; every differing cell is then graded against Golden as equivalent, acceptable, worse or better (better only with PDF evidence). Two runs of an identical configuration differ by about five graded cells; that is the noise floor.
-- **Golden caveat:** Golden v4 for these papers is the 2026-10-27 extraction as Alex and Mia accepted it (474 of 484 cells identical to that run). Exact-match text scores therefore flatter the October run and understate every later run on any host. Read the graded column, not the exact one.
+- **Golden caveat:** Golden v4 for these papers is the 2026-10-27 extraction as accepted by both reviewers (474 of 484 cells identical to that run). Exact-match text scores therefore flatter the October run and understate every later run on any host. Read the graded column, not the exact one.
 
 ## Results
 
