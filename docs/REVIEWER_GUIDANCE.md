@@ -20,6 +20,7 @@ A code check can catch a count that fails to add up. It takes a reader to tell w
 
 - **Numbers and findings.** Check denominators, signs, confidence intervals, and whether a result belongs to baseline or follow-up. Compare narrative answers with the authors’ meaning.
 - **Review flags.** For `group_total_mismatch`, check whether the group counts and total refer to the same sample. For `source_doi_mismatch` or `source_not_article`, verify that the PDF is the intended article. An `unresolved_category` means the section returned no usable answer. [Output checks](OUTPUT_REVIEW_CONTRACT.md) · [Batch recovery](BATCH_EXTRACTION.md#what-happens-when-a-paper-fails)
+- **Rows from another extraction host.** Column BU (**Extracted by**) identifies the requested model and endpoint for a custom run. Compare its pilot answers with the PDF before applying the study’s model-specific findings to that batch. [Host setup](../README.md#choose-an-extraction-host)
 - **Qwen rows.** The review found omitted secondary measures, missing journal names or years, and unsupported statements about blinding, adherence and adverse events. Also check visit labels and whether an author had a role in the programme. The same field definitions apply to the earlier DeepSeek rows.
 
 ## The inclusion check (columns I and BT)

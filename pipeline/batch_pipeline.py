@@ -35,6 +35,7 @@ from pipeline import failure_notes
 from pipeline import progress, source_checks
 from pipeline.failure_notes import CAUSE_FOR
 from pipeline import eligibility, reviewer_conventions, study_identity
+from pipeline import extraction_route as route_config
 from pipeline.storage import atomic_json, atomic_text, digest, file_hash
 from pipeline.transport import TransportPolicy
 
@@ -207,19 +208,33 @@ def _not_prepared(paper, stage, *, error=None, match=None):
 
 
 def prepare_batch(directory, *, input_dir=None, project_root=PROJECT_ROOT, sources=None,
-                  transport_policy=None, parser=None, readiness=None, backup=None):
+                  transport_policy=None, parser=None, readiness=None, backup=None, extraction_route=None):
     """Parse locally as needed and freeze every source/routing request offline.
 
     A source-readiness review is completed before hosted execution. Preparation
     makes no classification or extraction requests and never overwrites exports.
+
+    ``extraction_route`` (a route from ``pipeline.extraction_route.load``) sends this batch's
+    extraction and inclusion calls to the researcher's Responses endpoint instead of the
+    default profile; the route's public settings are frozen in the protocol (``backup``
+    "custom"), never a key. Jev routing is unchanged.
     """
     root, directory = Path(project_root).resolve(), Path(directory).resolve()
     if backup not in (None, "qwen"):
         raise ValueError("Unknown batch backup")
-    selected = {"backup": backup, "eligibility_settings": asdict(QWEN_BACKUP.eligibility_settings())} if backup else {}
-    settings = QWEN_BACKUP.extraction_settings() if backup else PRODUCTION.extraction_settings()
+    if extraction_route is not None:
+        route_config.validate(extraction_route)
+        backup = route_config.PROVIDER
+        settings = route_config.extraction_settings(extraction_route)
+        selected = {"backup": backup, "extraction_route": deepcopy(extraction_route),
+                    "eligibility_settings": asdict(route_config.eligibility_settings(extraction_route))}
+    else:
+        selected = {"backup": backup, "eligibility_settings": asdict(QWEN_BACKUP.eligibility_settings())} if backup else {}
+        settings = QWEN_BACKUP.extraction_settings() if backup else PRODUCTION.extraction_settings()
     profile_values = PRODUCTION.runtime_profile()
-    if backup:
+    if extraction_route is not None:
+        profile_values.update(route_config.runtime_profile(extraction_route))
+    elif backup:
         profile_values.update(provider=QWEN_BACKUP.provider, model=settings.model,
                               host=settings.host, reasoning=settings.reasoning_effort)
     policy = transport_policy or TransportPolicy()
@@ -284,7 +299,8 @@ def prepare_batch(directory, *, input_dir=None, project_root=PROJECT_ROOT, sourc
             files += [Path(p) for p in paper["all_filenames"]]
             paths.update({str(p.resolve()): file_hash(p) for p in files})
             paths.update(registered.get(paper["doc_id"], {}).get("provenance", {}))
-            job = {**paper, **selected, "report_dir": str(report), "source_identity": identity,
+            job = {**paper, **{k: v for k, v in selected.items() if k != "extraction_route"},
+                "report_dir": str(report), "source_identity": identity,
                 "routing_request_sha256": {c: p["request_sha256"] for c, p in prepared.items()},
                 "prepared_sha256": {c: p["prepared_sha256"] for c, p in prepared.items()},
                 "routing_cache": cache_records,
@@ -309,7 +325,8 @@ def prepare_batch(directory, *, input_dir=None, project_root=PROJECT_ROOT, sourc
             "fields_per_paper": 74, "model_fields_per_paper": 70,
             "transport_policy": policy.to_dict(),
             "settings": asdict(settings),
-            "pricing": {"extraction": deepcopy(GATEWAY_API_PRICING if backup else NEBIUS_API_PRICING), "jev": deepcopy(JEV_PRICING)},
+            "pricing": {"extraction": route_config.pricing(extraction_route) if extraction_route is not None
+                        else deepcopy(GATEWAY_API_PRICING if backup else NEBIUS_API_PRICING), "jev": deepcopy(JEV_PRICING)},
             "source_files": paths, "code_files": code_hashes,
             "prepared_files": frozen_prepared, "inventory_sha256": file_hash(directory / "inventory.json"),
             "nominal_llm_calls_maximum": len(jobs) * 15, "transport_attempts_maximum": len(jobs) * 45,
@@ -321,6 +338,30 @@ def prepare_batch(directory, *, input_dir=None, project_root=PROJECT_ROOT, sourc
         if readiness is not None:
             atomic_json(directory / "source-readiness.json", readiness)
         return protocol
+
+
+def _verify_route(protocol):
+    """A custom route is frozen whole and consistently, or the batch has none (no default fallback)."""
+    route = protocol.get("extraction_route")
+    if protocol.get("backup") != route_config.PROVIDER:
+        if route is not None or (protocol.get("profile") or {}).get("provider") == route_config.PROVIDER:
+            raise FrozenIntegrityError("Extraction route without its frozen selection")
+        return None
+    try:
+        route_config.validate(route)
+    except ValueError:
+        raise FrozenIntegrityError("Frozen extraction route is invalid") from None
+    profile, settings = protocol.get("profile") or {}, protocol.get("settings") or {}
+    eligibility_settings = protocol.get("eligibility_settings") or {}
+    pricing = (protocol.get("pricing") or {}).get("extraction") or {}
+    if (profile.get("provider") != route_config.PROVIDER or profile.get("route") != route
+            or profile.get("model") != route["model"] or profile.get("host") is not None
+            or profile.get("temperature", 0) is not None
+            or any(s.get("model") != route["model"] or s.get("host") is not None or s.get("temperature") is not None
+                   for s in (settings, eligibility_settings))
+            or pricing.get("models") != {} or pricing.get("gateway_reported_cost") is not route["gateway_reported_cost"]):
+        raise FrozenIntegrityError("Inconsistent frozen extraction route")
+    return route
 
 
 @frozen_verification
@@ -336,11 +377,12 @@ def verify_batch(directory, *, execution=False, require_current=False):
     if protocol.get("version") not in ((VERSION,) if execution or require_current else READABLE_VERSIONS):
         raise ValueError("Unsupported batch protocol")
     backup = protocol.get("backup")
-    if backup not in (None, "qwen") or any(
+    if backup not in (None, "qwen", route_config.PROVIDER) or any(
         job.get("backup") != backup or job.get("eligibility_settings") != protocol.get("eligibility_settings")
         for job in protocol["jobs"]
     ):
         raise FrozenIntegrityError("Inconsistent frozen backup selection")
+    _verify_route(protocol)
     if file_hash(directory / "inventory.json") != protocol["inventory_sha256"]:
         raise FrozenIntegrityError("Frozen input inventory changed")
     legacy_reference = (protocol.get("reference_status") or {}).get("path")
@@ -541,9 +583,11 @@ def _recovered_fatal(run_dir, parent, result, rows, extraction_attempts, routing
     reasons += [_read(p, {}).get("fatal_stop_reason") for p in (run_dir / "routing").glob("*/scores.json")]
     reasons += [row.get("fatal_stop_reason") for row in parent.get("routing", {}).values()]
     reasons += [_read(p, {}).get("fatal_stop_reason") for p in (run_dir / "routing_status").glob("*.json")]
-    settings = _read(run_dir / "extraction/protocol.json", {}).get("settings", {})
+    extraction_protocol = _read(run_dir / "extraction/protocol.json", {})
+    settings = extraction_protocol.get("settings", {})
     reasons.extend((stop_reason_for(attempts=extraction_attempts, model=settings.get("model"),
-                                    reasoning=settings.get("reasoning_effort", PRODUCTION.reasoning)),
+                                    reasoning=settings.get("reasoning_effort", PRODUCTION.reasoning),
+                                    dated_alias=extraction_protocol.get("provider") == route_config.PROVIDER),
                     routing.routing_stop_reason({"attempts": routing_attempts})))
     return next((r for r in reasons if r in STOP_REASONS), None)
 
@@ -787,7 +831,8 @@ def _checkpoint_fatal(directory, job):
 def _eligibility_stop(job, attempts):
     settings = job.get("eligibility_settings")
     if settings:
-        return stop_reason_for(attempts=attempts, model=settings["model"], reasoning=settings["reasoning_effort"])
+        return stop_reason_for(attempts=attempts, model=settings["model"], reasoning=settings["reasoning_effort"],
+                               dated_alias=job.get("backup") == route_config.PROVIDER)
     return stop_reason_for(attempts=attempts)
 
 
@@ -1123,6 +1168,8 @@ def _apply_eligibility(record, job, client, pricing, *, target=None, recovery=No
     root = Path(job["directory"])
     leaf = root / "eligibility"
     settings = ExtractionSettings(**job["eligibility_settings"]) if job.get("backup") else None
+    if pricing is None and job.get("backup") == route_config.PROVIDER:
+        raise ValueError("A custom extraction route prices its inclusion call from the frozen protocol only")
     prices = pricing if pricing is not None else (GATEWAY_API_PRICING if job.get("backup") else NEBIUS_API_PRICING)
     request = eligibility.build_request(record, settings)
     binding = {"request_sha256": digest(request),
@@ -1139,7 +1186,7 @@ def _apply_eligibility(record, job, client, pricing, *, target=None, recovery=No
         if recovery["binding"] != binding:
             raise FrozenIntegrityError("Eligibility checkpoint binding changed")
         leaf = _eligibility_directory(job, recovery["directory"])
-        judgement = eligibility.recover_judgement(leaf, request, prices)
+        judgement = eligibility.recover_judgement(leaf, request, prices, dated_alias=job.get("backup") == route_config.PROVIDER)
         if judgement is None:
             if client is None:
                 record["_eligibility_unstarted"] = True
@@ -1393,6 +1440,8 @@ def _build_delivery(directory, protocol, *, export=True, check_call_bounds=True)
         "limitations": "Availability does not verify content. Column I is the pipeline's inclusion check over the extracted cells (Yes; Yes* for a possible concern or No for a clear exclusion, each with the reason in Notes); reviewer Verification stays null. Nonstreaming request time cannot separate provider queueing from generation. Cached Jev costs are not rebilled."}
     if protocol.get("backup"):
         report["backup"] = protocol["backup"]
+    if protocol.get("extraction_route"):
+        report["extraction_route"] = {k: protocol["extraction_route"][k] for k in ("responses_url", "model", "key_env")}
     report["not_prepared"] = [{k: v for k, v in entry.items() if k != "error_detail"}
                               for entry in protocol.get("not_prepared") or []]
     report = _safe_report(report)
@@ -1411,6 +1460,9 @@ def _build_delivery(directory, protocol, *, export=True, check_call_bounds=True)
         f"Pipeline profile: **{protocol.get('pipeline_profile', 'unrecorded')}**; prompt **{components.get('prompt', '?')}**, comparator prompt **{components.get('comparator_prompt', '?')}**, "
         f"output contract **{components.get('output_processing', '?')}**, recording rules **{components.get('recording_rules', '?')}**, runtime **{components.get('runtime', '?')}**. Every component version is in protocol.json.",
         "", report["limitations"], "",
+        *([f"Extraction route: **{route_config.describe(protocol['extraction_route'])}** (custom config); no rates are configured, "
+           "so its extraction and inclusion calls count as unpriced unless the host reported a charge. Jev routing used the Vercel gateway.", ""]
+          if protocol.get("extraction_route") else []),
         f"Review flags across the batch: **{flags_text(totals['review_flags'])}**. A flag marks a cell for the reviewer; it never changes an answer.", "",
         f"Inclusion check (column I): **{inclusion['Yes']} Yes, {inclusion['Yes*']} Yes\\*, {inclusion['No']} No, {inclusion['pending']} pending**.", "",
         f"Available model identities: **{totals['available_model_fields']}/{totals['expected_model_fields']}**, including **{totals['conditional_fields']} conditional comparator answers**.",
@@ -1441,6 +1493,8 @@ def _build_delivery(directory, protocol, *, export=True, check_call_bounds=True)
 def _batch_eligibility_client(protocol, live):
     if not live:
         yield None
+    elif protocol.get("backup") == route_config.PROVIDER:
+        yield route_config.client(_verify_route(protocol))
     elif protocol.get("backup"):
         yield eligibility.default_client(protocol["profile"]["provider"])
     else:
@@ -1562,10 +1616,14 @@ def _run_batch(directory, *, live=False, resume=False, runner=None, only=None, w
                 began = time.perf_counter()
                 _, summary = call(report_dir=job["report_dir"], source_pdf=job["source_pdf"],
                     project_root=Path(protocol["project_root"]), output_dir=output_dir, live=live,
-                    **({"model": model} if model and model != PRODUCTION.model else {}),
+                    # A custom route always names its model, even one that equals the production id:
+                    # the routed runner checks it against the frozen route. Other batches keep the
+                    # historical omission of the default model.
+                    **({"model": model} if model and (model != PRODUCTION.model or provider == route_config.PROVIDER) else {}),
                     **({"provider": provider} if provider and provider != "nebius" else {}),
                     **({"host": host} if host else {}),
                     **({"reasoning": reasoning} if reasoning and reasoning != PRODUCTION.reasoning else {}),
+                    **({"extraction_route": _verify_route(protocol)} if provider == route_config.PROVIDER else {}),
                     max_workers=workers, routing_workers=PRODUCTION.routing_workers,
                     pricing_snapshot=GATEWAY_API_PRICING if provider == "gateway" and not protocol.get("backup")
                                      else protocol["pricing"]["extraction"],
@@ -1757,6 +1815,10 @@ def main(argv=None):
     parser.add_argument("--sources", type=Path, help="Optional PDF-hash to verified report-directory map")
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--gap", type=float, choices=(0, 2), default=0)
+    parser.add_argument("--extraction-config", type=Path, metavar="PATH",
+                        help="prepare: a TOML file naming your own Responses API endpoint, model and key variable for "
+                             "extraction and inclusion ([provider] endpoint, model, key_env); frozen into the batch. "
+                             "Jev routing stays on the Vercel gateway")
     parser.add_argument("--workers", type=int, metavar="N",
                         help="run/resume: extraction workers per paper (1 to 14; default the production profile's 4), for a rate test")
     parser.add_argument("--only", action="append", metavar="PAPER[=CATEGORY,...]",
@@ -1766,9 +1828,18 @@ def main(argv=None):
         parser.error("Only run accepts --only")
     if args.live and args.command not in {"run", "resume"}:
         parser.error("Only run/resume accept --live")
+    if args.extraction_config and args.command != "prepare":
+        parser.error("Only prepare accepts --extraction-config; run and resume use the route frozen in the batch")
     if args.command == "prepare":
+        try:
+            route = route_config.load(args.extraction_config) if args.extraction_config else None
+        except route_config.ExtractionRouteError as exc:
+            parser.error(str(exc))
+        if route is not None:
+            print("Extraction and inclusion: " + route_config.describe(route) + "; Jev routing: Vercel gateway (AI_GATEWAY_API_KEY)")
         result = prepare_batch(args.directory, input_dir=args.input_dir, sources=_read(args.sources) if args.sources else None,
-                               transport_policy=TransportPolicy(min_start_interval_s=args.gap), backup=NEW_BATCHES_USE)
+                               transport_policy=TransportPolicy(min_start_interval_s=args.gap), backup=NEW_BATCHES_USE,
+                               extraction_route=route)
         print(json.dumps({k: result[k] for k in ("batch_id", "nominal_llm_calls_maximum", "transport_attempts_maximum", "new_jev_calls_maximum")}, indent=2))
     else:
         result = (run_batch(args.directory, live=args.live, resume=args.command == "resume", only=parse_only(args.only) if args.only else None,

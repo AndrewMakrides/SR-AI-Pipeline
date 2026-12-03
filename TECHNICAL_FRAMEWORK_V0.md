@@ -2,7 +2,7 @@
 
 Framework version v0 describes architecture; schema v2 describes the 15-category / 74-field dictionary in [PROJECT_PLAN.md](PROJECT_PLAN.md). Every production setting lives in one place, `pipeline/production_profile.py` (`PRODUCTION`, profile id recorded in every run as `pipeline_profile`), and every component version a run depends on is recorded beside it as one `components` block from `component_versions()`. The primary extraction profile is `prod-2026-10-24`.
 
-- Production model since 2026-11-12: `alibaba/qwen3.8-flash`, pinned to Alibaba through Vercel AI Gateway, at temperature 0. Extraction runs at low reasoning with 16,000 output tokens and one fresh attempt at **low** reasoning effort after a response stops at the cap (a reasoning runaway); inclusion runs at medium reasoning with 4,000 output tokens. Every new batch freezes it at preparation (`NEW_BATCHES_USE`), and run and resume use the prepared configuration.
+- Production model since 2026-11-12: `alibaba/qwen3.8-flash`, pinned to Alibaba through Vercel AI Gateway, at temperature 0. Extraction runs at low reasoning with 16,000 output tokens and one fresh attempt at **low** reasoning effort after a response stops at the cap (a reasoning runaway); inclusion runs at medium reasoning with 4,000 output tokens. Preparation freezes this default (`NEW_BATCHES_USE`) or the extraction host and model supplied for the batch. Run and resume use that saved configuration.
 - Batches before 2026-11-12 ran on DeepSeek V4.1 Flash, since retired. Legacy settings remain for saved batches and tests.
 - Lean Jev packets `lean-packets-v1.1`: thresholds .25 for the meditation and control group categories, .50 for study characteristics and other, .40 elsewhere; page 1 pinned for study characteristics, figures for participant characteristics and other; the safeguarded .20 selection as fallback when nothing clears the threshold or the selected blocks total under 1,500 bytes.
 - Four routing workers finish before four extraction workers begin; one paper at a time in a batch. Comparator Group 2 gate on.
@@ -30,7 +30,7 @@ flowchart TD
     U --> R[Source review]
 ```
 
-`run_batch` can take another extraction model (used by past comparisons and the tests; no command offers it), and the batch start marker records it. Each child freezes it in its settings and requests. Both live execution and recovery check received responses against that child’s model.
+The PDF runner and `batch_pipeline prepare` accept [an extraction provider file](README.md#choose-an-extraction-host). It selects the host and model for extraction and the inclusion check. Jev continues to score relevance through Vercel. The batch start marker records the extraction model. Each child freezes it in its settings and requests. Both live execution and recovery check received responses against that child’s model.
 
 Routing finishes before extraction begins. Within extraction the two comparator prerequisites take priority while unrelated categories share the four-worker pool. Group 2 is skipped only after agreeing, complete, source-supported arm accounting; missing metadata disables skipping, and a later contradiction withdraws the conditional absence without an automatic replacement call. Comparator metadata emitted by the meditation and control categories is reported but cannot withdraw it.
 

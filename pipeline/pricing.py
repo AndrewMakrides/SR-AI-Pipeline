@@ -26,9 +26,11 @@ def estimate_response_cost(raw, pricing, request=None):
               "model": raw.get("model"), "estimated_cost_usd": None,
               "known_cost_usd": 0.0, "complete": False, "components": {}, "issues": []}
     gateway = ((raw.get("provider_metadata") or raw.get("providerMetadata") or {}).get("gateway") or {})
-    if gateway.get("cost") is not None:
+    if gateway.get("cost") is not None and pricing.get("gateway_reported_cost", True):
         # The gateway bills per call and reports the amount; that figure beats any catalog estimate,
-        # so it is used even for a model the pricing table does not list.
+        # so it is used even for a model the pricing table does not list. A custom extraction route
+        # off the gateway (pipeline.extraction_route) sets gateway_reported_cost false: its host's
+        # response metadata is not a Vercel bill.
         try:
             cost = float(_rate(gateway["cost"]))
         except (InvalidOperation, TypeError, ValueError):

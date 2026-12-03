@@ -19,6 +19,7 @@ PRODUCTION_MODULES = (
     'extraction',
     'extraction_images',
     'extraction_models',
+    'extraction_route',
     'extraction_sections',
     'extraction_source',
     'extraction_validation',

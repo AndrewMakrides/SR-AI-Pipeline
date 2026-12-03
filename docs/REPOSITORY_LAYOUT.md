@@ -24,7 +24,7 @@ Never stage source PDFs, Golden answers, saved responses, caches, credentials, g
 
 During the review the runner downloaded PDFs from Drive and could read a key from the owner’s shell profile. The public runner reads local PDFs and takes the key from the process environment. The public release omits the scoring tools, private paper registry and seven fixture files. It checks for repeats against batch records, and the master contains only pipeline rows marked “Pipeline: not reviewed”. [Public release differences](../README.md#differences-from-the-pipeline-as-run)
 
-| Component | Private code on 1 December 2026 | Public release |
+| Component | Private code on 1 December 2026 | Public release on 2 December 2026 |
 |---|---|---|
 | Batch protocol | v1.2 | v1.3 |
 | Full routed extraction | v1.5 | v1.6 |
@@ -32,5 +32,7 @@ During the review the runner downloaded PDFs from Drive and could read a key fro
 | Failure notes | v1.1 | v1.2 |
 | Source checks | v1 | v1.1 |
 | Code version | `code-2026-12-01a` | `code-2026-12-02b` |
+
+Code version `code-2026-12-03a` added an [optional extraction host](../README.md#choose-an-extraction-host) for new batches. The dated versions above identify the original public release.
 
 The public component list omits `batch_comparison`, `comparison` and `reference_data`. The review batches record the code used when they ran, most recently `code-2026-11-07a`. [Change log](../CHANGELOG.md)

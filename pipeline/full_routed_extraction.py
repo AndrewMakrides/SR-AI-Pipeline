@@ -14,6 +14,7 @@ import time
 from uuid import uuid4
 
 from config import EXTRACTION_PROVIDERS, NEBIUS_API_PRICING, PROJECT_ROOT
+from pipeline import extraction_route as route_config
 from pipeline import programme_routing as routing
 from pipeline.extraction import load_source
 from pipeline.extraction_images import load_images
@@ -116,7 +117,8 @@ def run_full_routed_extraction(*, report_dir, source_pdf,
         project_root=PROJECT_ROOT, live=False, max_workers=DEFAULT_WORKERS, routing_workers=None,
         routing_sources=None, extraction_clients=None, jev_clients=None, output_dir=None,
         cache_dir=None, pricing_snapshot=None, jev_pricing=None,
-        sleep=time.sleep, transport_policy=None, categories=None, model=None, provider=None, host=None, reasoning=None):
+        sleep=time.sleep, transport_policy=None, categories=None, model=None, provider=None, host=None, reasoning=None,
+        extraction_route=None):
     """Return ``(directory, summary)``; only explicit live execution uses hosted APIs.
 
     Offline misses preserve Jev requests. Verified imports/cache hits also freeze
@@ -126,6 +128,9 @@ def run_full_routed_extraction(*, report_dir, source_pdf,
     to 1–15 workers. All routing work finishes before extraction starts.
     ``categories`` narrows a run to some categories (a batch resume pass over the
     unresolved ones); comparator group 2 then needs its two prerequisites in the scope.
+    ``extraction_route`` (``provider="custom"`` only) is a validated public route from
+    ``pipeline.extraction_route``: extraction goes to its endpoint with its own key variable,
+    with no temperature or host pin; Jev routing stays on the Vercel gateway.
     """
     if type(max_workers) is not int or not 1 <= max_workers <= 14:
         raise ValueError("max_workers must be an integer from 1 to 14")
@@ -139,15 +144,23 @@ def run_full_routed_extraction(*, report_dir, source_pdf,
     reasoning = REASONING if reasoning is None else reasoning
     if reasoning not in ("low", "medium", "high"):
         raise ValueError("reasoning must be low, medium or high")
-    if provider is not None:
+    custom = provider == route_config.PROVIDER
+    if custom:
+        route_config.validate(extraction_route)
+        if model != extraction_route["model"] or host is not None:
+            raise ValueError("A custom extraction route fixes its model and takes no host")
+        model_profile = {**model_profile, "provider": provider, "route": deepcopy(extraction_route), "temperature": None}
+    elif extraction_route is not None:
+        raise ValueError("extraction_route needs provider='custom'")
+    elif provider is not None:
         if provider not in EXTRACTION_PROVIDERS or provider == "openai":
-            raise ValueError("provider must be nebius or gateway")
+            raise ValueError("provider must be nebius, gateway or custom")
         model_profile = {**model_profile, "provider": provider}
     if host is not None:
         if provider != "gateway" or not isinstance(host, str) or not host.strip():
             raise ValueError("host needs the gateway provider and a non-empty host slug")
         model_profile = {**model_profile, "host": host}
-    key_env = EXTRACTION_PROVIDERS[provider or "nebius"]["api_key_env"]
+    key_env = extraction_route["key_env"] if custom else EXTRACTION_PROVIDERS[provider or "nebius"]["api_key_env"]
     if model is not None and (not isinstance(model, str) or not model.strip()):
         raise ValueError("model must be a non-empty model id")
     if type(live) is not bool:
@@ -160,7 +173,9 @@ def run_full_routed_extraction(*, report_dir, source_pdf,
     jev_clients = _clients(jev_clients, "jev_clients")
     if live and (extraction_clients or jev_clients):
         raise ValueError("Choose live execution or injected offline clients")
-    if live and not os.environ.get(key_env):
+    if live and custom:
+        route_config.api_key(extraction_route)
+    elif live and not os.environ.get(key_env):
         raise CredentialError("Live execution requires the process-local " + key_env)
     if routing_sources is not None and (not isinstance(routing_sources, dict)
             or set(routing_sources) - set(CATEGORIES)):
@@ -169,7 +184,8 @@ def run_full_routed_extraction(*, report_dir, source_pdf,
     imports = {c: _path(p, root) for c, p in (routing_sources or {}).items()}
     directory = _path(output_dir, root) if output_dir is not None else root / "Output/full_routed_runs" / uuid4().hex
     cache = _path(cache_dir, root) if cache_dir is not None else root / "Output/full_routing_cache"
-    prices = deepcopy(NEBIUS_API_PRICING if pricing_snapshot is None else pricing_snapshot)
+    prices = deepcopy((route_config.pricing(extraction_route) if custom else NEBIUS_API_PRICING)
+                      if pricing_snapshot is None else pricing_snapshot)
     jev_prices = deepcopy(JEV_PRICING if jev_pricing is None else jev_pricing)
     for price in (prices, jev_prices):
         if not isinstance(price, dict) or not isinstance(price.get("version"), str) or not isinstance(price.get("models"), dict):
@@ -187,7 +203,8 @@ def run_full_routed_extraction(*, report_dir, source_pdf,
         "reasoning": reasoning, "max_workers": max_workers, "routing_workers": routing_workers,
         "comparator_gate": True,
         "transport_policy": transport_policy.to_dict(),
-        "settings": {**asdict(PRODUCTION.extraction_settings()), **model_profile, "reasoning_effort": reasoning},
+        "settings": {**asdict(PRODUCTION.extraction_settings()), **{k: v for k, v in model_profile.items() if k != "route"},
+                     "reasoning_effort": reasoning},
         "provider": provider or "nebius", "routing": {},
         "category_status": {c: "unattempted" if c in scope else "unrequested" for c in CATEGORIES}, "categories": {},
         "field_availability": {c: {k: False for k in REGISTRY[c].model_keys} for c in CATEGORIES},
@@ -214,7 +231,7 @@ def run_full_routed_extraction(*, report_dir, source_pdf,
             "pipeline/extraction.py", "pipeline/extraction_models.py", "pipeline/extraction_validation.py",
             "pipeline/extraction_images.py", "pipeline/extraction_source.py", "pipeline/extraction_sections.py",
             "pipeline/output_contract.py", "pipeline/comparator_gate.py", "pipeline/content_review.py",
-            "pipeline/runtime_policy.py", "pipeline/storage.py", "pipeline/transport.py",
+            "pipeline/runtime_policy.py", "pipeline/storage.py", "pipeline/transport.py", "pipeline/extraction_route.py",
             "pipeline/reviewer_schema.py", "pipeline/reviewer_output.py",
             "schemas/v2/field_catalog_reviewer_v1.json", "schemas/v2/field_catalog.json")]
         frozen_paths += list((PROJECT_ROOT / "prompts").glob("*.py"))
@@ -319,7 +336,7 @@ def run_full_routed_extraction(*, report_dir, source_pdf,
                 categories=scope,
                 profile={**model_profile, "reasoning": reasoning, "threshold": THRESHOLD, "workers": max_workers,
                          "max_output_tokens": MAX_OUTPUT_TOKENS, "incomplete_retries": INCOMPLETE_RETRIES,
-                         "temperature": PRODUCTION.temperature},
+                         "temperature": None if custom else PRODUCTION.temperature},
                 comparator_gate=PRODUCTION.comparator_gate,
                 transport_policy=transport_policy)
             summary["extraction_protocol_sha256"] = file_hash(directory / "extraction/protocol.json")

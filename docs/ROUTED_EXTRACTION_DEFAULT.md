@@ -1,6 +1,6 @@
 # Single-paper preparation and the routed extraction path
 
-`main.py` prepares one paper for the same extraction path as the batch and makes no model calls; to extract one paper, run a one-paper batch ([commands](BATCH_EXTRACTION.md#commands)). Every setting comes from `pipeline/production_profile.py`; the [technical framework](../TECHNICAL_FRAMEWORK_V0.md) has the flow. There are 70 model-field identities and four workflow fields: filename Study ID, the inclusion check's column I (Yes, Yes* or No), actual extractor attribution and null reviewer Verification. `complete_schema=True` records structural scope, not factual accuracy or completed human review.
+`main.py` prepares one paper for the same extraction path as the batch and makes no model calls; to extract one paper, run a one-paper batch ([commands](BATCH_EXTRACTION.md#commands)). This single-paper preview uses the default study model from `pipeline/production_profile.py`. To prepare requests for a different [extraction host](../README.md#choose-an-extraction-host), use `batch_pipeline prepare` with `--extraction-config`. The [technical framework](../TECHNICAL_FRAMEWORK_V0.md) describes the flow. There are 70 model-field identities and four workflow fields: filename Study ID, the inclusion check's column I (Yes, Yes* or No), actual extractor attribution and null reviewer Verification. `complete_schema=True` records structural scope, not factual accuracy or completed human review.
 
 ## Commands
 

@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-03 — Choose an extraction host for new batches (`code-2026-12-03a`)
+
+The PDF runner and batch preparation now accept an optional provider file for extraction and the inclusion check. The batch freezes that route for retries and resume, uses its named key, and labels unpriced host calls in progress and reports. Jev uses Vercel AI Gateway. The default follows the final Qwen configuration used during the review. The [setup guide](README.md#choose-an-extraction-host) includes Nebius Token Factory, OpenAI and OpenRouter examples. The `public-release-2026-12-02` tag records the configuration behind the published results.
+
 ## 2026-12-02 — Review results and recovery methods
 
 Added aggregate results for the 460 pipeline papers, measured Jev packet sizes, observed processing limits and the methods used for Claude-assisted recovery. The results distinguish original pipeline output from later additions and corrections.

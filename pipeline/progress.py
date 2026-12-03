@@ -74,6 +74,12 @@ class BatchProgress:
                         for job in protocol.get("jobs", [])}
         self.total, self.index, self.done, self.failed, self.spent, self.elapsed = None, 0, 0, 0, 0.0, 0.0
         self.paper, self.costs = None, {}   # costs: each paper's record total so far, so a second pass adds only its own
+        # A custom extraction route has no rates: its host's extraction and inclusion calls are unpriced, so a
+        # bare "$0.00" would read as free. Its lines say the figure is the known (Jev) part only.
+        self.unpriced_host = protocol.get("backup") == "custom"
+
+    def _money(self, value):
+        return _money(value) + (" known (host calls unpriced)" if self.unpriced_host else "")
 
     def _tag(self):
         paper = self.paper or {}
@@ -82,7 +88,7 @@ class BatchProgress:
         return f"[{self.index}/{self.total}]" if self.total else f"[{self.index}]"
 
     def _summary(self):
-        line = f"Batch: {self.done} done · {self.failed} failed · {_money(self.spent)}"
+        line = f"Batch: {self.done} done · {self.failed} failed · {self._money(self.spent)}"
         remaining = (self.total or 0) - self.done - self.failed
         if remaining > 0 and self.done:
             minutes = max(1, round(self.elapsed / self.done * remaining / 60))
@@ -124,7 +130,7 @@ class BatchProgress:
         if ok and (paper["finished"] % 5 or paper["finished"] == paper["total"]):
             return   # Every fifth category, or any that failed; the paper's own line closes it.
         line = (f"{self._tag()} {paper['name']} · {paper['finished']}/{paper['total']} categories · "
-                f"{self.clock() - paper['started']:.0f}s · {_money(paper['cost'])} so far")
+                f"{self.clock() - paper['started']:.0f}s · {self._money(paper['cost'])} so far")
         if not ok:
             line += f" · {_category(d.get('category'))} {d['status']}"
         self.write(line)
@@ -140,7 +146,7 @@ class BatchProgress:
         name = (self.paper or {}).get("name") or short_name(d.get("paper"))
         flags = d.get("review_flags") or {}
         parts = [f"{self._tag()} {name} → {d.get('status')}", f"{d.get('elapsed_s') or 0:.0f}s",
-                 _money(d.get("known_cost_usd")), f"inclusion {d.get('inclusion') or 'pending'}",
+                 self._money(d.get("known_cost_usd")), f"inclusion {d.get('inclusion') or 'pending'}",
                  f"{sum(flags.values())} review flags"]
         sources = self.sources.get(d.get("paper"))
         if sources:
@@ -162,7 +168,7 @@ class BatchProgress:
     def _paper_recovered(self, d):
         """A paper finished by an earlier run: shown for context, not counted in this run's progress or spend."""
         self.costs[d.get("paper")] = d.get("known_cost_usd") or 0.0
-        line = f"Recovered from the earlier run: {short_name(d.get('paper'))} → {d.get('status')} · {_money(d.get('known_cost_usd'))}"
+        line = f"Recovered from the earlier run: {short_name(d.get('paper'))} → {d.get('status')} · {self._money(d.get('known_cost_usd'))}"
         if d.get("unresolved_categories"):
             line += " · unresolved: " + ", ".join(_category(c) for c in d["unresolved_categories"])
         self.write(line)
@@ -182,4 +188,4 @@ class BatchProgress:
 
     def _delivered(self, d):
         self.write(f"Delivered: {d.get('extracted', 0)} extracted, {d.get('partial', 0)} partial, {d.get('failed', 0)} failed · "
-                   f"{_money(d.get('known_cost_usd'))} · extracted_studies.xlsx")
+                   f"{self._money(d.get('known_cost_usd'))} · extracted_studies.xlsx")

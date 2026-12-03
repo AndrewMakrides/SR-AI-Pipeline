@@ -2,7 +2,7 @@
 
 ## Running new PDFs
 
-With the [installation and gateway key](../README.md#quick-start) in place, use the runner from the repository root. First preview the selection, then run it.
+After [installation and credential setup](../README.md#quick-start), use the runner from the repository root. First preview the selection, then run it.
 
 ```sh
 .venv/bin/python scripts/run_new_papers.py --pdfs "/path/to/your/pdfs" --count 5 --dry-run
@@ -11,7 +11,7 @@ With the [installation and gateway key](../README.md#quick-start) in place, use 
 
 The preview lists files without copying them or spending money. The runner takes up to 50 new PDFs by default. It scans one folder, skips hidden files and byte-identical copies, and looks for papers already processed. `--count` must be positive. Without `--pdfs`, it reads `Input/`.
 
-The runner copies the selected files into a new batch, parses them locally and records an **automated** readiness check (`human_verified: false`). The first parse downloads model weights. It shows the estimated cost, about **$0.05 per paper**, and waits for you to type `RUN`. Use `--yes` only when you have already approved the cost. If you decline, the prepared batch remains available for later.
+The runner copies the selected files into a new batch, parses them locally and records an **automated** readiness check (`human_verified: false`). The first parse downloads model weights. It waits for you to type `RUN` before hosted calls. The default Qwen configuration costs about **$0.05 per paper**. With `--extraction-config extraction.toml`, the runner names each destination and prints “cost not estimated.” Your extraction host bills extraction and inclusion, and Vercel bills Jev. [Provider settings and examples](../README.md#choose-an-extraction-host) Use `--yes` only when you have already approved the cost. If you decline, the prepared batch remains available for later.
 
 At the end, open `extracted_studies.xlsx` in the batch directory printed by the runner. The runner also updates the master workbook and dashboards. To review source tables and figures yourself before any paid call, prepare the batch by hand.
 
@@ -26,6 +26,8 @@ batch="Output/batches/example"
 .venv/bin/python -m pipeline.batch_pipeline prepare "$batch" --input-dir "/path/to/your/pdfs"
 ```
 
+To use a different extraction host, append `--extraction-config extraction.toml` to `prepare`. Preparation freezes the endpoint, model and credential variable name for extraction and inclusion. Supply the corresponding key when running or resuming the batch. Jev uses Vercel’s `AI_GATEWAY_API_KEY`.
+
 Copy `source-readiness-template.json` inside that directory to `source-readiness.json`. For each document, check the table and page references and images. Set `status` to `ready` or `ready_with_limitations`, set `table_pages_checked` and `images_checked` to true, and enter your name in `reviewer`. Preparation also accepts `--sources PATH` to use verified source bundles.
 
 Start the prepared batch with the command below. **Passing `--live` authorizes paid calls** without the runner’s interactive confirmation. `run` starts a batch once. Use `resume` for a batch that already started.
@@ -34,7 +36,7 @@ Start the prepared batch with the command below. **Passing `--live` authorizes p
 .venv/bin/python -m pipeline.batch_pipeline run "$batch" --live
 ```
 
-Progress appears in the terminal. The batch saves one event per line in `batch.jsonl`, with timestamps, status, known costs and failure reasons. `report.md` lists papers set aside before extraction. A long or unreadable PDF can be set aside while the rest proceed.
+Progress appears in the terminal. On a custom route, “known (host calls unpriced)” means the running dollar total includes only known charges. Check the extraction host’s bill for the remaining cost. The batch saves one event per line in `batch.jsonl`, with timestamps, status, known costs and failure reasons. `report.md` lists papers set aside before extraction. A long or unreadable PDF can be set aside while the rest proceed.
 
 ### Targeted checks
 
@@ -78,7 +80,7 @@ The runner refreshes three offline reports in `Output/dashboard/`. Open `batch_d
 
 ## Current configuration
 
-New batches use Qwen 3.8 Flash on the Alibaba host through Vercel AI Gateway. Jev selects passages for 15 sections. The extractor processes one paper at a time with four section workers, low reasoning effort and a 16,000-token output limit. The inclusion check uses medium effort. The batch freezes its model, settings, source identities and readiness review. [Production settings](../pipeline/production_profile.py) · [Technical framework](../TECHNICAL_FRAMEWORK_V0.md) · [Model history and costs](RESULTS.md#why-extraction-moved-from-deepseek-to-qwen)
+By default, new batches use Qwen 3.8 Flash on the Alibaba host through Vercel AI Gateway. Jev selects passages for 15 sections. The extractor processes one paper at a time with four section workers, low reasoning effort and a 16,000-token output limit. The inclusion check uses medium effort. The batch freezes its model, settings, source identities and readiness review. [Production settings](../pipeline/production_profile.py) · [Technical framework](../TECHNICAL_FRAMEWORK_V0.md) · [Model history and costs](RESULTS.md#why-extraction-moved-from-deepseek-to-qwen)
 
 ## Known limits
 

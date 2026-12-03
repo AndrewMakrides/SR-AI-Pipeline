@@ -461,7 +461,7 @@ def current(block):
     return isinstance(block, dict) and block.get("version") == VERSION and block.get("criteria_version") == criteria.VERSION
 
 
-def recover_judgement(directory, expected_request, pricing):
+def recover_judgement(directory, expected_request, pricing, *, dated_alias=False):
     """Rebuild the projection from this generation's request and provider evidence.
 
     None means acquisition was never entered. A request without sufficient attempt
@@ -469,7 +469,7 @@ def recover_judgement(directory, expected_request, pricing):
     """
     from pipeline.response_recovery import _attempts
     from pipeline.pricing import estimate_response_cost
-    from pipeline.runtime_policy import FrozenIntegrityError
+    from pipeline.runtime_policy import FrozenIntegrityError, model_matches
     directory = Path(directory)
     request_path = directory / 'request.json'
     evidence = list(directory.glob('response-*.json'))
@@ -535,7 +535,8 @@ def recover_judgement(directory, expected_request, pricing):
                                ('returned_reasoning', 'reasoning')):
                 if attempt.get(field) != raw.get(key):
                     raise FrozenIntegrityError('Eligibility attempt contradicts response')
-            if not raw.get('id') or raw.get('model') != request['model']:
+            if not raw.get('id') or raw.get('model') is None or not model_matches(
+                    request['model'], raw.get('model'), dated_alias=dated_alias):
                 raise FrozenIntegrityError('Eligibility response identity changed')
             returned_effort = (raw.get("reasoning") or {}).get("effort")
             if returned_effort is not None and returned_effort != effort:

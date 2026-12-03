@@ -16,7 +16,7 @@ PROFILE_ID = "prod-2026-10-24"
 # (the way prompt and schema versions are). It is recorded in every protocol and run summary as
 # components["code"], so a delivered cell can be traced to the code that produced it without a
 # per-file hash list. Dated, with a letter suffix for a second release on one day.
-CODE_VERSION = "code-2026-12-02b"
+CODE_VERSION = "code-2026-12-03a"
 ELIGIBILITY_MAX_OUTPUT_TOKENS = 4000
 # Every new batch is prepared for this (prepare_batch's ``backup``). PRODUCTION's own model was retired by its host
 # (404 on 2026-11-12); its settings stay because older batches, their offline recovery and the tests read them.

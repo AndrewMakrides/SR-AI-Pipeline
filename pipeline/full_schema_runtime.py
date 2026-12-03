@@ -19,6 +19,7 @@ import time
 from uuid import uuid4
 
 from config import ExtractionSettings, EXTRACTION_PROVIDERS, NEBIUS_API_PRICING, PROJECT_ROOT
+from pipeline import extraction_route
 from pipeline import progress
 from pipeline.content_review import strict_json
 from pipeline.extraction import load_source, _request
@@ -88,23 +89,33 @@ def _profile(profile):
     incomplete = profile.get("incomplete_retries", PRODUCTION.incomplete_retries)
     if type(incomplete) is not int or not 0 <= incomplete <= 2:
         raise ValueError("Full runtime incomplete_retries must be an integer from 0 to 2")
+    custom = profile.get("provider") == extraction_route.PROVIDER
     temperature = profile.get("temperature", PRODUCTION.temperature)
-    if type(temperature) not in (int, float) or not 0 <= temperature <= 1:
+    if custom:
+        # A researcher's Responses host gets no temperature (not every host accepts one).
+        if temperature is not None:
+            raise ValueError("A custom extraction route sends no temperature")
+        extraction_route.validate(profile.get("route"))
+        if profile.get("model") != profile["route"]["model"]:
+            raise ValueError("A custom extraction route fixes the model it names")
+    elif "route" in profile:
+        raise ValueError("Full runtime route applies to the custom provider only")
+    elif type(temperature) not in (int, float) or not 0 <= temperature <= 1:
         raise ValueError("Full runtime temperature must be a number from 0 to 1")
     if "model" in profile and (not isinstance(profile["model"], str) or not profile["model"].strip()):
         raise ValueError("Full runtime model must be a non-empty string")
-    if profile.get("provider", "nebius") not in EXTRACTION_PROVIDERS or profile.get("provider") == "openai":
-        raise ValueError("Full runtime provider must be nebius or gateway")
+    if not custom and (profile.get("provider", "nebius") not in EXTRACTION_PROVIDERS or profile.get("provider") == "openai"):
+        raise ValueError("Full runtime provider must be nebius, gateway or custom")
     if profile.get("host") is not None and profile.get("provider") != "gateway":
         raise ValueError("Full runtime host applies to the gateway provider only")
-    shared = {k: v for k, v in profile.items() if k not in {"max_output_tokens", "incomplete_retries", "temperature", "model", "provider", "host"}}
+    shared = {k: v for k, v in profile.items() if k not in {"max_output_tokens", "incomplete_retries", "temperature", "model", "provider", "host", "route"}}
     value = validate_profile({**shared, "workers": 4,
                               "reasoning": "medium" if effort == "low" else effort})
     value["reasoning"] = effort
     value["workers"] = workers
     # Keys stay exactly as given: omitted keys mean the production profile at preparation time
     # and are not added here, so every earlier frozen protocol keeps its identity.
-    for key in ("max_output_tokens", "incomplete_retries", "temperature", "model", "provider", "host"):
+    for key in ("max_output_tokens", "incomplete_retries", "temperature", "model", "provider", "host", "route"):
         if key in profile:
             value[key] = profile[key]
     if value["strategy"] != "independent":
@@ -205,9 +216,13 @@ def prepare_full_run(directory, *, report_dir, source_pdf, packets, profile=None
     markdown, anchors, source, images = _source(report_dir, source_pdf, root)
     _packets(markdown, packets, unavailable, profile["threshold"], scope)
     capabilities = source_capabilities(markdown, anchors, source)
-    pricing = deepcopy(NEBIUS_API_PRICING if pricing_snapshot is None else pricing_snapshot)
+    custom = profile.get("provider") == extraction_route.PROVIDER
+    pricing = deepcopy((extraction_route.pricing(profile["route"]) if custom else NEBIUS_API_PRICING)
+                       if pricing_snapshot is None else pricing_snapshot)
     if not isinstance(pricing, dict) or not isinstance(pricing.get("version"), str) or not isinstance(pricing.get("models"), dict):
         raise ValueError("A versioned extraction pricing snapshot is required")
+    if custom and pricing != extraction_route.pricing(profile["route"]):
+        raise ValueError("A custom extraction route is priced only by its own unpriced snapshot")
     requests, inventories = {}, {}
     for category in scope:
         if category in packets:
@@ -235,7 +250,7 @@ def prepare_full_run(directory, *, report_dir, source_pdf, packets, profile=None
             "pipeline/extraction_source.py", "pipeline/extraction_sections.py", "pipeline/extraction_images.py",
             "pipeline/pricing.py", "pipeline/runtime_policy.py", "pipeline/content_review.py",
             "pipeline/output_contract.py", "pipeline/comparator_gate.py", "pipeline/storage.py",
-            "pipeline/transport.py", "pipeline/response_recovery.py",
+            "pipeline/transport.py", "pipeline/response_recovery.py", "pipeline/extraction_route.py",
             "pipeline/reviewer_schema.py", "pipeline/reviewer_output.py",
             "schemas/v2/field_catalog_reviewer_v1.json", "schemas/v2/field_catalog.json"):
         p = PROJECT_ROOT / name
@@ -243,9 +258,11 @@ def prepare_full_run(directory, *, report_dir, source_pdf, packets, profile=None
     for p in (PROJECT_ROOT / "prompts").rglob("*.py"):
         frozen[str(p)] = file_hash(p)
     if provider is not None:
+        if provider not in EXTRACTION_PROVIDERS or provider == "openai":
+            raise ValueError("Full runtime provider must be nebius or gateway; a custom route travels in the profile")
+        if profile.get("provider") == extraction_route.PROVIDER:
+            raise ValueError("A custom extraction route cannot be replaced by a named provider")
         profile = {**profile, "provider": provider}
-        if profile["provider"] not in EXTRACTION_PROVIDERS or profile["provider"] == "openai":
-            raise ValueError("Full runtime provider must be nebius or gateway")
     protocol = {"version": VERSION, "created_utc": _now(), "project_root": str(root),
         "provider": profile.get("provider", "nebius"),
         "profile": profile, "settings": asdict(settings),
@@ -448,8 +465,20 @@ def _conditional_row(protocol, decision):
         "fatal_stop_reason": None}
 
 
+def _connection(protocol):
+    """Base URL and key variable for a protocol's provider; a custom route comes only from the frozen profile."""
+    if protocol.get("provider") == extraction_route.PROVIDER:
+        return extraction_route.connection(protocol["profile"].get("route"))
+    return EXTRACTION_PROVIDERS[protocol.get("provider", "nebius")]
+
+
 def extractor_attribution(protocol, *, live):
-    provider = "Vercel AI Gateway" if protocol.get("provider") == "gateway" else "Nebius"
+    if protocol.get("provider") == extraction_route.PROVIDER:
+        provider = "custom Responses endpoint " + protocol["profile"]["route"]["endpoint"]
+    elif protocol.get("provider") == "gateway":
+        provider = "Vercel AI Gateway"
+    else:
+        provider = "Nebius"
     mode = "live" if live else "controlled offline test"
     model = protocol.get("settings", {}).get("model", "unknown")
     return f"Systematic Review Pipeline ({mode}); {provider}; requested model {model}; run {protocol.get('run_id')}"
@@ -471,8 +500,11 @@ def run_full_prepared(directory, *, live=False, clients=None, sleep=time.sleep):
         raise ValueError("Controlled execution needs every requested category client")
     if len({id(c) for c in clients.values()}) != len(clients):
         raise ValueError("Each category needs its own client")
-    connection = EXTRACTION_PROVIDERS[protocol.get("provider", "nebius")]
-    if live and applicable and not os.environ.get(connection["api_key_env"]):
+    custom = protocol.get("provider") == extraction_route.PROVIDER
+    connection = _connection(protocol)
+    if live and applicable and custom:
+        extraction_route.api_key(protocol["profile"]["route"])
+    elif live and applicable and not os.environ.get(connection["api_key_env"]):
         raise CredentialError("Live execution requires the process-local " + connection["api_key_env"])
     if (directory / "STOP.json").exists():
         raise ValueError("This run has stopped")
@@ -529,7 +561,9 @@ def run_full_prepared(directory, *, live=False, clients=None, sleep=time.sleep):
             atomic_json(leaf / "packet.json", packet)
             row["request_sha256"] = digest(request)
             client = clients.get(category)
-            if live:
+            if live and custom:
+                owned = client = extraction_route.client(protocol["profile"]["route"])
+            elif live:
                 from openai import OpenAI
                 owned = OpenAI(max_retries=0, base_url=connection["base_url"], api_key=os.environ[connection["api_key_env"]])
                 client = owned
@@ -538,7 +572,8 @@ def run_full_prepared(directory, *, live=False, clients=None, sleep=time.sleep):
                 transport_policy=transport, attempt_gate=attempt_gate)
             row["request_and_retries_s"] = time.perf_counter()-request_started
             atomic_json(leaf / "attempts.json", row["attempts"])
-            row["fatal_stop_reason"] = fatal_reason(row["attempts"], settings.reasoning_effort, model=settings.model)
+            row["fatal_stop_reason"] = fatal_reason(row["attempts"], settings.reasoning_effort, model=settings.model,
+                                                    dated_alias=custom)
             if row["fatal_stop_reason"]:
                 stopped.set()
             validation_started = time.perf_counter()
@@ -569,7 +604,8 @@ def run_full_prepared(directory, *, live=False, clients=None, sleep=time.sleep):
             row["attempts"] = _read(leaf / "attempts.json", row["attempts"])
             row.update(failure={"type": type(error).__name__, "message": "Request or local integrity failure; retained attempt records describe disposition.",
                                 **_local_detail(error)})
-            row["fatal_stop_reason"] = stop_reason_for(error, row["attempts"], reasoning=settings.reasoning_effort, model=settings.model)
+            row["fatal_stop_reason"] = stop_reason_for(error, row["attempts"], reasoning=settings.reasoning_effort, model=settings.model,
+                                                       dated_alias=custom)
             if any(a.get("http_status") == 413 for a in row["attempts"]):
                 row["fatal_stop_reason"] = "request_limit_exceeded"
             if row["fatal_stop_reason"]:
@@ -807,7 +843,8 @@ def report_full_run(directory):
             if row.get("fatal_stop_reason")), None) or
             _read(directory / "STOP.json", {}).get("reason") or
             fatal_reason(attempts, protocol.get("profile", {}).get("reasoning", "medium"),
-                         model=protocol.get("settings", {}).get("model"))}
+                         model=protocol.get("settings", {}).get("model"),
+                         dated_alias=protocol.get("provider") == extraction_route.PROVIDER)}
 
 
 def main(argv=None):

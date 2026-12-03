@@ -44,7 +44,7 @@ def test_component_versions_is_one_sorted_block_of_strings():
 
 def test_the_code_version_is_recorded_with_every_component_block():
     from pipeline.production_profile import CODE_VERSION
-    assert CODE_VERSION == "code-2026-12-02b"
+    assert CODE_VERSION == "code-2026-12-03a"
     assert component_versions()["code"] == CODE_VERSION
 
 

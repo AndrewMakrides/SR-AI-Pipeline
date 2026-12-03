@@ -53,7 +53,12 @@ def collect(root=ROOT):
         directory = root / "Output/batches" / name
         protocol = json.loads((directory / "protocol.json").read_text())
         set_aside += [dict(item, batch=name) for item in protocol.get("not_prepared") or []]
-        model = "Qwen 3.8 Flash" if protocol.get("backup") == "qwen" else "DeepSeek V4.1 Flash"
+        if protocol.get("backup") == "custom":
+            model = (protocol.get("extraction_route") or {}).get("model") or "custom route"
+        elif protocol.get("backup") == "qwen":
+            model = "Qwen 3.8 Flash"
+        else:
+            model = "DeepSeek V4.1 Flash"
         models += [] if model in models else [model]
         for path in sorted((directory / "records").glob("*.json")):
             record = json.loads(path.read_text())

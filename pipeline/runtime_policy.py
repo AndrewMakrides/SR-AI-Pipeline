@@ -5,6 +5,7 @@ these rules independent avoids importing experimental orchestration in normal
 extraction. Archived protocols still validate their own recorded dependencies.
 """
 from functools import wraps
+import re
 from config import ExtractionSettings
 
 # The one stop policy. Only these stop a batch; every other failure fails its paper
@@ -60,7 +61,21 @@ def reasoning_status(attempts, requested):
         else "acknowledged" if pairs and all(value == sent for value, sent in pairs) else "unverified"}
 
 
-def stop_reason_for(exc=None, attempts=(), *, reasoning="medium", model=None):
+# A hosted alias may answer under its dated snapshot ("example-mini" answers as "example-mini-2026-03-17").
+_DATED_SNAPSHOT = re.compile(r"-(?:\d{4}-\d{2}-\d{2}|\d{8})")
+
+
+def model_matches(requested, returned, *, dated_alias=False):
+    """Whether a returned model is the requested one. Only a custom extraction route
+    (``dated_alias``) accepts the requested id followed by a date snapshot; the historical
+    profiles require the exact id, as they always have."""
+    if returned is None or returned == requested:
+        return True
+    return (dated_alias and isinstance(returned, str) and isinstance(requested, str) and returned.startswith(requested)
+            and _DATED_SNAPSHOT.fullmatch(returned[len(requested):]) is not None)
+
+
+def stop_reason_for(exc=None, attempts=(), *, reasoning="medium", model=None, dated_alias=False):
     """The batch stop reason an exception or an attempt ledger establishes, or None for a paper-local failure.
 
     Credentials, quota, the request limit and a changed frozen input stop the batch, as does a
@@ -78,7 +93,8 @@ def stop_reason_for(exc=None, attempts=(), *, reasoning="medium", model=None):
         return "request_limit_exceeded"
     if any(item.get("provider_code") in QUOTA_CODES for item in attempts):
         return "quota_exhausted"
-    if any(item.get("status") == "received" and item.get("returned_model") not in (None, model or ExtractionSettings().model)
+    if any(item.get("status") == "received"
+           and not model_matches(model or ExtractionSettings().model, item.get("returned_model"), dated_alias=dated_alias)
            for item in attempts):
         return "model_configuration_conflict"
     if reasoning_status(attempts, reasoning)["status"] == "conflict":
@@ -86,9 +102,9 @@ def stop_reason_for(exc=None, attempts=(), *, reasoning="medium", model=None):
     return None
 
 
-def fatal_reason(attempts, reasoning, *, local_error=False, model=None):
+def fatal_reason(attempts, reasoning, *, local_error=False, model=None, dated_alias=False):
     """The stop reason an attempt ledger establishes; ``local_error`` no longer invents one."""
-    return stop_reason_for(None, attempts, reasoning=reasoning, model=model)
+    return stop_reason_for(None, attempts, reasoning=reasoning, model=model, dated_alias=dated_alias)
 
 
 def frozen_verification(function):

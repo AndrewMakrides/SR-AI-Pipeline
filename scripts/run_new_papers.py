@@ -2,8 +2,16 @@
 
     .venv/bin/python scripts/run_new_papers.py [--pdfs Input] [--count 50] [--yes] [--dry-run]
     .venv/bin/python scripts/run_new_papers.py --rerun 836 --rerun 335     # run papers again, from step 3
+    .venv/bin/python scripts/run_new_papers.py --extraction-config my-host.toml   # your own extraction host
 
-AI_GATEWAY_API_KEY must be set in the environment; every model call needs it.
+AI_GATEWAY_API_KEY must be set in the environment; every model call needs it. With --extraction-config,
+extraction and inclusion go to the Responses API endpoint the file names, with the key in its key_env
+variable; AI_GATEWAY_API_KEY is then used for Jev passage routing only. The file (TOML):
+
+    [provider]
+    endpoint = "https://api.example.com/v1"   # or the full .../v1/responses URL
+    model = "example-model-id"
+    key_env = "EXAMPLE_API_KEY"
 
 1. Read the PDFs in the --pdfs folder (default Input/; not its subfolders).
 2. Select: the first --count PDFs by name that no batch has processed or set aside, skipping a
@@ -37,12 +45,13 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from pipeline import source_checks  # noqa: E402
-from pipeline.production_profile import NEW_BATCHES_USE, QWEN_BACKUP  # noqa: E402
+from pipeline import extraction_route, source_checks  # noqa: E402
+from pipeline.production_profile import JEV_MODEL, NEW_BATCHES_USE, QWEN_BACKUP  # noqa: E402
+from pipeline.runtime_policy import CredentialError  # noqa: E402
 from pipeline.storage import atomic_json, file_hash  # noqa: E402
 
 # Measured per paper, inclusion and first-time Jev routing included: 36 Qwen runs, 2026-11-12 to 2026-11-20,
-# mean $0.047 and median 102 s.
+# mean $0.047 and median 102 s. Qwen on the Vercel gateway only: a custom extraction route has no measured figure.
 COST_PER_PAPER = 0.05
 # Selection compares raw PDF text (pypdf) with raw text and with processed papers' parsed exports.
 # 2026-11-04 pool: the same paper scored 0.80 to 0.84 raw against parsed and 1.0 raw against raw;
@@ -54,6 +63,21 @@ MINUTES_PER_PAPER = 1.7
 def load_gateway_key():
     """Whether AI_GATEWAY_API_KEY (Jev, extraction and inclusion) is set in the environment; nothing else is read."""
     return bool(os.environ.get("AI_GATEWAY_API_KEY"))
+
+
+def route_lines(route):
+    """Where each kind of call goes and which key it uses; never a key value."""
+    if route is None:
+        return f"Model: {QWEN_BACKUP.model} on Vercel AI Gateway (key from AI_GATEWAY_API_KEY)"
+    return (f"Extraction and inclusion: {extraction_route.describe(route)} (custom extraction config)\n"
+            f"Jev passage routing: {JEV_MODEL} on Vercel AI Gateway /v1/evaluate (key from AI_GATEWAY_API_KEY)")
+
+
+def unpriced_phrase(route):
+    """A custom route's cost line: no configured rates and no measured per-paper figure."""
+    return (f"cost not estimated for {route['model']}: a custom route has no configured rates or measured per-paper "
+            f"cost (the ${COST_PER_PAPER:.2f} Qwen figure does not apply); its host bills extraction and inclusion, "
+            "Vercel bills Jev routing")
 
 
 def processed_doc_ids(root=ROOT):
@@ -211,14 +235,29 @@ def main(argv=None):
     parser.add_argument("--dry-run", action="store_true", help="list the papers that would be selected; copy, prepare and spend nothing")
     parser.add_argument("--rerun", action="append", default=[], metavar="PAPER",
                         help="run again a paper from the master's batches (repeatable); skips the folder and selection")
+    parser.add_argument("--extraction-config", type=Path, metavar="PATH",
+                        help="a TOML file naming your own Responses API endpoint, model and key variable for extraction "
+                             "and inclusion ([provider] endpoint, model, key_env); Jev routing stays on the Vercel gateway")
     args = parser.parse_args(argv)
     if args.count < 1:
         parser.error("--count must be a positive integer")
+    route = None
+    if args.extraction_config:
+        try:
+            route = extraction_route.load(args.extraction_config)
+        except extraction_route.ExtractionRouteError as exc:
+            parser.error(str(exc))
     from pipeline import batch_pipeline
 
-    print(f"Model: {QWEN_BACKUP.model} on Vercel AI Gateway")
+    print(route_lines(route))
     if not load_gateway_key():
-        sys.exit("AI_GATEWAY_API_KEY is not set in the environment; every model call needs it.")
+        sys.exit("AI_GATEWAY_API_KEY is not set in the environment; "
+                 + ("Jev passage routing needs it." if route else "every model call needs it."))
+    if route is not None:
+        try:
+            extraction_route.api_key(route)
+        except CredentialError as exc:
+            sys.exit(str(exc))
     if args.rerun:
         selection = rerun_sources(args.rerun)
     else:
@@ -230,7 +269,7 @@ def main(argv=None):
         sys.exit(f"No new papers in {args.pdfs}.")
     if args.dry_run:
         print(f"Would {'rerun' if args.rerun else 'select'} {len(selection)} {'' if args.rerun else 'new '}papers "
-              f"(about ${COST_PER_PAPER * len(selection):.2f}):")
+              f"({'about $%.2f' % (COST_PER_PAPER * len(selection)) if route is None else unpriced_phrase(route)}):")
         for path in selection:
             print("  " + path.name)
         return
@@ -242,7 +281,7 @@ def main(argv=None):
         shutil.copy2(path, inputs / path.name)
     print(f"Selected {len(selection)} {'papers to rerun' if args.rerun else 'new papers'} into {inputs.relative_to(ROOT)}. Preparing (local, free)...")
 
-    protocol = batch_pipeline.prepare_batch(batch, input_dir=inputs, backup=NEW_BATCHES_USE)
+    protocol = batch_pipeline.prepare_batch(batch, input_dir=inputs, backup=NEW_BATCHES_USE, extraction_route=route)
     readiness_review(batch)
     batch_pipeline.verify_batch(batch, execution=True)
     jobs, set_aside = protocol["jobs"], protocol.get("not_prepared") or []
@@ -253,9 +292,15 @@ def main(argv=None):
         print(f"Source flags on {len(flagged)}: {', '.join(flagged)}")
     if not jobs:
         sys.exit("Nothing to run.")
-    estimate = COST_PER_PAPER * len(jobs)
-    print(f"Estimated cost ${estimate:.2f} and about {MINUTES_PER_PAPER * len(jobs):.0f} minutes "
-          f"(at most {protocol['nominal_llm_calls_maximum']} extraction calls and {protocol['new_jev_calls_maximum']} Jev calls).")
+    print(route_lines(route))
+    if route is None:
+        estimate = COST_PER_PAPER * len(jobs)
+        print(f"Estimated cost ${estimate:.2f} and about {MINUTES_PER_PAPER * len(jobs):.0f} minutes "
+              f"(at most {protocol['nominal_llm_calls_maximum']} extraction calls and {protocol['new_jev_calls_maximum']} Jev calls).")
+    else:
+        print(f"{unpriced_phrase(route)[0].upper()}{unpriced_phrase(route)[1:]} "
+              f"(at most {protocol['nominal_llm_calls_maximum']} extraction calls, one inclusion call a paper "
+              f"and {protocol['new_jev_calls_maximum']} Jev calls).")
     if not args.yes and input('Type RUN to start the paid run: ').strip() != "RUN":
         sys.exit(f"Not started. The batch is prepared; run it later with:\n  .venv/bin/python -m pipeline.batch_pipeline run {batch.relative_to(ROOT)} --live")
 
@@ -264,8 +309,10 @@ def main(argv=None):
         print("\nOne further pass over the unresolved categories...")
         report = batch_pipeline.run_batch(batch, live=True, resume=True)
     totals = report["totals"]
+    unpriced = totals["cost"].get("unpriced_attempts") or 0
     print(f"\nDone: {totals['extracted_papers']} extracted, {totals['partial_papers']} partial, {totals['failed_papers']} failed, "
           f"{totals.get('not_prepared', 0)} set aside · ${totals['cost']['known_cost_usd']:.2f}"
+          + (f" known, plus {unpriced} unpriced calls" if unpriced else "")
           + (f" · stopped: {report['stop']['reason']}" if report.get("stop") else ""))
     print(f"Workbook: {(batch / 'extracted_studies.xlsx').relative_to(ROOT)}\nReport:   {(batch / 'report.md').relative_to(ROOT)}")
     # Also after a stop: the master copies only extracted and partial papers, so finished work is kept.
