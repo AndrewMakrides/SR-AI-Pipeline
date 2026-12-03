@@ -102,6 +102,7 @@ The exporter is built into the Python pipeline. It uses the committed **answer-f
 
 ## Documentation
 
+- [Field catalog glossary and where to read the extraction rules](schemas/v2/README.md#field-catalog-glossary)
 - [Project plan and authoritative field dictionary](PROJECT_PLAN.md)
 - [Technical framework](TECHNICAL_FRAMEWORK_V0.md)
 - [Documentation index](docs/README.md)

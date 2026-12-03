@@ -16,7 +16,8 @@ Start with the [README](../README.md), the [project plan and field dictionary](.
 | Ordered comparator identity and the Group 2 gate | [Conditional comparators](CONDITIONAL_COMPARATORS.md) |
 | Reviewer rules, inclusion answers and examples | [Reviewer guidance](REVIEWER_GUIDANCE.md) |
 | Accepted questionnaire decisions (cited by the frozen catalog) | [Field decisions v2](FIELD_DECISIONS_V2.md) |
-| Catalog and answer-free Excel template | [Schema resources](../schemas/v2/README.md) |
+| Which catalog and keys contain the current extraction rules | [Field catalog glossary](../schemas/v2/README.md#field-catalog-glossary) |
+| Workbook columns and answer-free Excel template | [Excel layout](../schemas/v2/README.md#excel-layout) |
 | How the private reviewed answer set was built and used | [Golden set](GOLDEN_SET.md) |
 | What is in Git and what stays local | [Repository layout](REPOSITORY_LAYOUT.md) |
 | Changes, with reasons and measured effects | [Change log](../CHANGELOG.md) |
