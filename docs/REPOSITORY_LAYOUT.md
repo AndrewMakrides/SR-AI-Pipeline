@@ -1,5 +1,7 @@
 # What the repository holds
 
+*Status: current reference for the released code.*
+
 ## In Git
 
 - `main.py`, `config.py`, `pyproject.toml` and the pinned `requirements.lock.txt`.
@@ -16,7 +18,7 @@
 
 `Input/` (papers), `Output/` (parsed exports, caches, batches, deliveries), `Golden Dataset/`, `Feedback/` (the reviewer's returned workbooks), `.env*` (credentials) and `.venv/`. These are runtime resources, not code dependencies: extraction and export work without the Golden workbook; the public pipeline contains no reference comparison.
 
-Early experiment modules, their tests and the research archive were moved out of the project folder on 2026-10-29 to a local archive outside the repository on the Mac. Nothing in the repository depends on them.
+Early experiment modules, their tests and the research archive were moved out of the project folder on 2026-10-29 to the team's private archive, outside the repository. Nothing in the repository depends on them.
 
 Never stage source PDFs, Golden answers, saved responses, caches, credentials, generated workbooks or experiment logs. Frozen batch protocols keep verifying their recorded file hashes; an old protocol may need its original source to execute again.
 

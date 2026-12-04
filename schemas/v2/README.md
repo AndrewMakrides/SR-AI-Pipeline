@@ -2,13 +2,13 @@
 
 ## Field catalog glossary
 
-**Looking up a column? Open the [reviewer catalog](field_catalog_reviewer_v1.json), find its Excel heading, and read `interpretation_detail` and `missingness_detail`.** For a rule cited by number, such as R3, see the [six recording conventions (R1–R6)](../../PROJECT_PLAN.md#recording-conventions). Every extraction prompt includes those conventions.
+**Looking up a column? The [field dictionary](../../docs/FIELD_DICTIONARY.md) lists every column with its current rule. The same rules are in the [reviewer catalog](field_catalog_reviewer_v1.json) as JSON: find the Excel heading and read `interpretation_detail` and `missingness_detail`.** For a rule cited by number, such as R3, see the [six recording conventions (R1–R6)](../../PROJECT_PLAN.md#recording-conventions). Every extraction prompt includes those conventions.
 
 ### Why there are two catalogs
 
 Take **Journal**, column E. First, Jev looks for passages that might identify the journal. It uses the original field descriptions in the [frozen catalog](field_catalog.json) together with [section-specific relevance instructions](../../prompts/jev_prompts.py). Keeping that wording fixed lets the pipeline reuse passage scores when extraction instructions change.
 
-Next, the extractor decides what to write. The Journal entry in the reviewer catalog explains when to use an approved abbreviation, when to write the name in full, and what to enter if the paper omits it. Both catalogs describe the same 74 fields in 15 sections. The `v1` in `field_catalog_reviewer_v1.json` identifies the reviewer guidance version. [Read the Journal entry](field_catalog_reviewer_v1.json#L100)
+Next, the extractor decides what to write. The Journal entry in the reviewer catalog explains when to use an approved abbreviation, when to write the name in full, and what to enter if the paper omits it. That rule speaks of “the explicit mapping below”. The mapping is not in the catalog: it follows the field rules in the prompt, and there is one, which shortens “Multiple Sclerosis Journal - Experimental, Translational and Clinical” to “Multiple Sclerosis Journal” ([study rules](../../prompts/study_characteristics.py)). Both catalogs describe the same 74 fields in 15 sections. The `v1` in `field_catalog_reviewer_v1.json` identifies the reviewer guidance version. [Read the Journal entry](field_catalog_reviewer_v1.json#L100)
 
 | Key in the reviewer JSON | Meaning |
 |---|---|

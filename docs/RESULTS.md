@@ -1,8 +1,24 @@
 # Results from the meditation review
 
-The pipeline extracted **460 papers in 13 batches**. Psychological assessments were the most common outcome category (403 papers). Diabetes was the most frequent recruitment condition (72 papers), and mindfulness-based stress reduction was the most frequent meditation programme (123 papers).
+*Status: record of the review as it stood on 1 December 2026.*
+
+The pipeline extracted **460 papers in 13 batches** and returned **32,024 of 32,200 expected fields (99.5%)**. Every figure on this page describes pipeline output as of 1 December 2026, before reviewer verification. The 99.5% is coverage, how often an answer came back; accuracy on new papers was not measured. [What the Golden Data Set can and cannot show](GOLDEN_SET.md#limits)
+
+## What the pipeline delivered
+
+| Measure | Result |
+|---|---:|
+| Complete papers | 425 |
+| Partial papers with at least 75% of expected fields available | 33 |
+| Partial papers below that threshold | 2 |
+| Model fields available | 32,024 / 32,200 (99.5%) |
+| Recorded model cost across the 13 batches | $51.37 |
+
+Each paper had 70 model fields. Coverage includes valid “not reported” and “not applicable” answers. The cost estimate includes attempts later superseded by reruns. [Observed limitations](LIMITATIONS.md)
 
 ## What the papers studied
+
+Psychological assessments were the most common outcome category (403 papers). Diabetes was the most frequent recruitment condition (72 papers), and mindfulness-based stress reduction was the most frequent meditation programme (123 papers).
 
 The tables use all 460 pipeline papers as of 1 December 2026, including those flagged for possible exclusion or judged ineligible. These answers awaited reviewer verification and predate Claude’s gap filling.
 
@@ -23,25 +39,13 @@ A paper can have several design tags or parent conditions and counts once under 
 
 Each row totals 460. “Yes” means the extractor identified an assessment under the review’s definition. A paper can contribute to several rows. Measuring treatment effects would require the outcomes themselves.
 
-## What the pipeline delivered
-
-| Measure | Result |
-|---|---:|
-| Complete papers | 425 |
-| Partial papers with at least 75% of expected fields available | 33 |
-| Partial papers below that threshold | 2 |
-| Model fields available | 32,024 / 32,200 (99.5%) |
-| Recorded model cost across the 13 batches | $51.37 |
-
-Each paper had 70 model fields. Coverage includes valid “not reported” and “not applicable” answers. The cost estimate includes attempts later superseded by reruns. [Observed limitations](LIMITATIONS.md)
-
 ## Why extraction moved from DeepSeek to Qwen
 
 **DeepSeek V4.1 Flash on Nebius Token Factory produced 425 of the 460 retained extractions.** The team used medium reasoning effort. When a call exhausted its 16,000 output tokens without a usable answer, the pipeline retried once on the same evidence at low effort. Repeating the call at medium had reproduced the failure. [Production settings](../pipeline/production_profile.py)
 
 Ahead of the announced retirement, the team ran the same seven papers on different hosts. At medium effort, DeepSeek on Nebius matched all 105 structured reference answers and took 303 seconds. DeepSeek’s own host treated the same setting as high, used a median of 4,497 reasoning tokens per call against 1,029 on Nebius, and took 1,014 seconds. Lower effort on that host was faster but dropped more details from narrative answers. The team kept using Nebius while the original model was available. [Provider and reasoning-effort benchmark](reviews/2026-11-04-provider-and-effort-benchmark.md)
 
-On **12 November 2026**, the Nebius endpoint returned HTTP 404 for the original model. Its proposed replacement, Flash-1017, had matched 78 of 90 structured answers on six papers where the original matched all 90. Only two of four papers finished in a follow-up test. Qwen 3.8 Flash had already completed a ten-paper trial against reviewer-checked answers, so the team adopted it for the remaining **35 papers**. Qwen ran on Alibaba through Vercel AI Gateway, at low effort for extraction and medium for inclusion. Jev continued to select passages in both periods.
+On **12 November 2026**, the Nebius endpoint returned HTTP 404 for the original model. Its proposed replacement, Flash-1017, had matched 78 of 90 structured answers on six papers where the original matched all 90. Only two of four papers finished in a follow-up test. Qwen 3.8 Flash had already completed a ten-paper trial against reviewer-checked answers on 4 November: in 142 extraction calls and ten inclusion calls it matched 146 of 149 comparable structured reference answers and nine of ten inclusion labels. The team adopted it for the remaining **35 papers**. Like the DeepSeek comparisons above, the trial used Golden Data Set papers that the rules were developed on, so it shows agreement there and not accuracy on new papers. Qwen ran on Alibaba through Vercel AI Gateway, at low effort for extraction and medium for inclusion. Jev continued to select passages in both periods.
 
 The production logs include reruns. The 428 DeepSeek runs averaged $0.116 each and took a median of 56 seconds per paper. The 36 Qwen runs averaged $0.047 each and took a median of 102 seconds. The two periods covered different papers.
 

@@ -1,5 +1,7 @@
 # Technical framework v0
 
+*Status: current reference for the released code. “v0” is the framework's version number, not a draft marker.*
+
 Framework version v0 describes architecture; schema v2 describes the 15-category / 74-field dictionary in [PROJECT_PLAN.md](PROJECT_PLAN.md). Every production setting lives in one place, `pipeline/production_profile.py` (`PRODUCTION`, profile id recorded in every run as `pipeline_profile`), and every component version a run depends on is recorded beside it as one `components` block from `component_versions()`. The primary extraction profile is `prod-2026-10-24`.
 
 - Production model since 2026-11-12: `alibaba/qwen3.8-flash`, pinned to Alibaba through Vercel AI Gateway, at temperature 0. Extraction runs at low reasoning with 16,000 output tokens and one fresh attempt at **low** reasoning effort after a response stops at the cap (a reasoning runaway); inclusion runs at medium reasoning with 4,000 output tokens. Preparation freezes this default (`NEW_BATCHES_USE`) or the extraction host and model supplied for the batch. Run and resume use that saved configuration.
@@ -58,8 +60,9 @@ Routing finishes before extraction begins. Within extraction the two comparator 
 | Requests, figures and execution | `pipeline/full_schema_registry.py`, `full_schema_models.py`, `full_schema_requests.py`, `extraction_images.py`, `full_schema_runtime.py`, `extraction.py` (attempt and runaway retry) |
 | Output retention, vocabulary and comparator dependencies | `pipeline/output_contract.py`, `full_schema_validation.py`, `condition_vocabulary.py`, `comparator_gate.py` |
 | Source checks at preparation (repeat copies, DOI mismatch, not an article) | `pipeline/source_checks.py`, thresholds in `pipeline/production_profile.py` |
+| A researcher's own extraction host (`--extraction-config`) | `pipeline/extraction_route.py`; Jev stays on Vercel AI Gateway |
 | Study identity and inclusion | `pipeline/study_identity.py`, `eligibility.py`, `eligibility_criteria.py` |
-| Reviewer conventions | `pipeline/reviewer_conventions.py` |
+| Reviewer conventions and dropdown lists | `pipeline/reviewer_conventions.py`, `pipeline/reviewer_vocabulary.py` |
 | Source content review | `pipeline/content_review.py` |
 | Shared operational rules, credentials, saved response recovery | `pipeline/runtime_policy.py`, `credentials.py`, `response_recovery.py` |
 | Batch lifecycle, reviewer output and Excel | `pipeline/batch_pipeline.py`, `reviewer_output.py`, `reviewer_schema.py`, `excel_export.py` |
@@ -94,9 +97,9 @@ The reusable commands are `prepare`, `run`, `resume`, `export` and `report`; hos
 
 Excel export writes one row per unique PDF hash in the exact A:BV layout plus Run status. Numeric types and literal text are preserved; comparator Type displays plain ordered names with duplicate and null slots kept in canonical JSON and the export manifest. Unavailable and null cells are blank but distinguished in Run status and machine-readable records. Oversized or unsupported values are flagged, never silently truncated. Reopening validates values and types. Export and reporting make no model calls.
 
-## Verification and local archives
+## Verification
 
-The clean-checkout test suite (every `tests/test_*.py`, 1,198 tests) uses synthetic sources and injected clients with the network blocked. It covers the production profile, source integrity, figure limits, field retention, the condition vocabulary, study identity, the inclusion check, comparator gating, concurrency, transport and workbook export.
+The clean-checkout test suite (every `tests/test_*.py`, 1,200 tests) uses synthetic sources and injected clients with the network blocked. It covers the production profile, source integrity, figure limits, field retention, the condition vocabulary, study identity, the inclusion check, comparator gating, concurrency, transport and workbook export.
 
 See [repository boundaries](docs/REPOSITORY_LAYOUT.md), [batch operation](docs/BATCH_EXTRACTION.md), [output contract](docs/OUTPUT_REVIEW_CONTRACT.md), [reviewer guidance](docs/REVIEWER_GUIDANCE.md) and [schema resources](schemas/v2/README.md). The team recorded each change, with its reason and measured effect, in a [change log](docs/RULE_CHANGES.md#the-change-log).
 

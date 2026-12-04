@@ -1,5 +1,7 @@
 # Run a batch and review the workbook
 
+*Status: current reference for the released code.*
+
 ## Running new PDFs
 
 After [installation and credential setup](../README.md#quick-start), use the runner from the repository root. First preview the selection, then run it.

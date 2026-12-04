@@ -1,5 +1,7 @@
 # Field-level output and source review
 
+*Status: current reference for the released code.*
+
 The output contract (`pipeline/output_contract.py`; its version is in each run's `components` block) separates returned answers, code checks and source review. Schema **v2**, framework **v0**, field meanings, editable extraction prompts and request schemas are unchanged. The normal execution profile covers all 15 categories with lean Jev packets, four workers, low reasoning on Qwen and the Comparator Group 2 gate. [Default operation](ROUTED_EXTRACTION_DEFAULT.md).
 
 `raw_evidence` remains verbatim. Unknown/malformed declarations remain available to the comparator gate. Metadata failures cannot erase reported answers; rejected calculations cannot complete unfinished placeholders. Contract identity is frozen in preparation and persists in runtime/recovery reports. The optional lean evidence profile was retired on 2026-10-23.
@@ -34,7 +36,7 @@ Workflow columns A, I, BU and BV are excluded. Code checks representation, permi
 
 ## Assistant source review
 
-The five-paper review reads the original full supplied papers and verified figures. The questionnaire and the project lead's accepted decisions govern meaning. Primary reviewers do not consult old grades or Golden answers before judging the source.
+These grades were defined for a five-paper review during development, in which an AI assistant judged extracted answers against the papers. That review reads the original full supplied papers and verified figures. The questionnaire and the project lead's accepted decisions govern meaning. Primary reviewers do not consult old grades or Golden answers before judging the source.
 
 - **supported:** defensible under the definition, allowing equivalent wording, reasonable conciseness and omitted optional detail.
 - **needs improvement:** an incorrect/unsupported claim or missing essential qualification materially changes the answer. Suggested corrections remain separate from extracted values.

@@ -1,0 +1,24 @@
+# How to cite this software. Author names will be added when the paper's byline is settled.
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the information below."
+type: software
+title: "Systematic Review Pipeline: AI-assisted data extraction for a systematic review of meditation interventions"
+abstract: >-
+  The pipeline used to extract data from 460 research papers for a systematic review of
+  meditation and mindfulness interventions in adults with chronic physical health conditions.
+  It parses each PDF locally, uses the Jev relevance model to select passages for each of 15
+  sections, asks an extraction model to fill a 74-column workbook, and records which fields
+  could not be filled. Its output is a first draft for reviewers to verify.
+authors:
+  - name: "The meditation systematic review team"
+repository-code: "https://github.com/AndrewMakrides/SR-AI-Pipeline"
+url: "https://github.com/AndrewMakrides/review-pipeline/blob/main/paper/pipeline_paper.ipynb"
+license: MIT
+version: "public-release-2026-12-03b"
+date-released: "2026-12-03"
+keywords:
+  - systematic review
+  - data extraction
+  - large language models
+  - evidence synthesis
+  - meditation

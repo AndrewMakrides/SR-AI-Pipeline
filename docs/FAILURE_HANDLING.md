@@ -1,5 +1,7 @@
 # How failed inputs and failed calls were handled
 
+*Status: record of the review as it stood on 1 December 2026.*
+
 State on 2026-12-01. Every figure is counted from the saved records of the 13 batches in the master; nothing was rerun to write this. It covers the papers run through the pipeline, not the original Golden rows. The item-by-item lists are in the Claude workbook on the Mac (`Output/deliveries/master/claude_extracted_studies.xlsx`), which is not in Git.
 
 For the published summary, see [observed limitations](LIMITATIONS.md). The [Claude assistance methods](CLAUDE_ASSISTANCE.md) describe how the remaining papers and fields were recovered.

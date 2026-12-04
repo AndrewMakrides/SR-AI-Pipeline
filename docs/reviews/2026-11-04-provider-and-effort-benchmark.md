@@ -1,5 +1,7 @@
 # Provider, host and effort benchmark (2026-11-04)
 
+*Status: dated record of one comparison. The model it recommends has since been retired by its host.*
+
 On 2026-11-04 the team compared alternatives to its production model, DeepSeek V4.1 Flash on Nebius Token Factory, ahead of its announced retirement on that service. Each configuration ran once on the same seven papers. The team compared structured fields with the private reference set and an independent reviewer model graded differing narrative cells. A separate ten-paper trial qualified Qwen as the backup. It became the production model on 2026-11-12. [Why extraction moved from DeepSeek to Qwen](../RESULTS.md#why-extraction-moved-from-deepseek-to-qwen)
 
 ## Setup

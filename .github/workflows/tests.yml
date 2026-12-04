@@ -1,0 +1,29 @@
+# Runs the offline checks on every change. The suite uses made-up papers and blocks the
+# network, so it needs no API key and makes no paid call.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock.txt
+      - name: Install the pinned dependencies
+        run: python -m pip install -r requirements.lock.txt
+      - name: Check the repository holds exactly the listed files
+        run: python scripts/check_repository_boundary.py
+      - name: Run the tests
+        run: python -m pytest -q
