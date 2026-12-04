@@ -2,7 +2,7 @@
 
 *Status: record of the review as it stood on 1 December 2026.*
 
-Five PDFs were too large for Jev to select passages. Among the 460 papers that did reach extraction and had a retained row, failed calls and incomplete answers left **176 blank fields in 35 papers**.
+Five PDFs were too large for Jev to select passages. Among the 460 papers that did reach extraction and had a retained row, failed calls and incomplete answers left **176 blank fields in 35 papers**. Three more cells in those papers were blank because the model returned a permitted empty answer. Run status counts those as available, so they are not among the 176.
 
 ## Papers that never reached extraction
 
