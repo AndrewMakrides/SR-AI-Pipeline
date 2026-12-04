@@ -19,7 +19,7 @@ These pages grew with the pipeline and use its working words. The [paper](https:
 - **Field dictionary.** The [generated page](FIELD_DICTIONARY.md) with the current rule for every column.
 - **Frozen catalog, reviewer catalog.** Two JSON files for the same 74 fields. The frozen catalog keeps the original field wording that Jev's relevance descriptions were built from, so saved scores stay valid. The reviewer catalog holds the current rules. [Why there are two](../schemas/v2/README.md#why-there-are-two-catalogs)
 - **R1–R6.** The six [recording conventions](../PROJECT_PLAN.md#recording-conventions) that every extraction prompt carries.
-- **N/R, N/A, blank.** `N/R` means the information was not reported. `N/A` means the field does not apply, for example a control-group field in a single-arm study. A blank cell means no usable answer was returned; Run status says why.
+- **N/R, N/A, blank.** `N/R` means the information was not reported. `N/A` means the field does not apply, for example a control-group field in a single-arm study. A blank cell has no value. Almost always a call failed and no usable answer came back. Rarely the model returned an empty answer where the field's format permits one. Run status says which.
 - **Inclusion check** (*eligibility* in the code). One request per paper asks whether it meets the review's criteria. Column I holds Yes, Yes* (a possible concern for a reviewer to check) or No.
 
 ## Text and selection
@@ -44,8 +44,8 @@ These pages grew with the pipeline and use its working words. The [paper](https:
 
 ## Results
 
-- **Coverage.** The share of model fields that came back with an answer, including `N/R` and `N/A`. Not accuracy.
-- **Available.** Run status calls a field available when a usable answer was returned for it.
+- **Coverage.** The share of model fields that Run status counts as available. That includes `N/R` and `N/A` answers and the rare permitted empty answer (3 of the review's 32,024). Not accuracy.
+- **Available.** Run status calls a field available when the reply held a valid answer for it. A permitted empty answer is valid, so it counts as available even though its cell is blank. It does not show that the paper lacks the information.
 - **Golden Data Set.** The reviewer-checked rows the model was tested against while the rules were written: 36 rows, 29 of them scored. Also called the Golden workbook, reference answers or, for the cells compared by code, structured reference answers. It is not public. [How it was used](GOLDEN_SET.md)
 - **Master workbook.** One workbook holding the rows of every included batch.
 - **Run status.** The second sheet of a workbook: which fields were available, which checks raised a flag, and a plain-English note for each incomplete paper.

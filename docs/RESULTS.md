@@ -14,7 +14,7 @@ The pipeline extracted **460 papers in 13 batches** and returned **32,024 of 32,
 | Model fields available | 32,024 / 32,200 (99.5%) |
 | Recorded model cost across the 13 batches | $51.37 |
 
-Each paper had 70 model fields. Coverage includes valid “not reported” and “not applicable” answers. The cost estimate includes attempts later superseded by reruns. [Observed limitations](LIMITATIONS.md)
+Each paper had 70 model fields. Coverage includes valid “not reported” and “not applicable” answers. It also includes three permitted empty answers, in three papers: Presence fields (two neural, one phenomenological) that the model returned as null. Their cells were blank, but Run status counted them as available. They are the three null Presence answers [filled later](FAILURE_HANDLING.md#how-claude-filled-the-gaps). The cost estimate includes attempts later superseded by reruns. [Observed limitations](LIMITATIONS.md)
 
 ## What the papers studied
 

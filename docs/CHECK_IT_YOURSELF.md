@@ -15,7 +15,7 @@ Install as in the [quick start](../README.md#quick-start), then run these from t
 .venv/bin/python scripts/check_repository_boundary.py
 ```
 
-Expect 1,200 tests to pass. The second command confirms that the repository holds exactly the files it lists and nothing private.
+Expect 1,200 tests to pass. The second command checks four things: the files Git tracks are exactly those listed in `repository-files.json`; none of them contains text shaped like an API key or a private key; no production module imports code that is not distributed; and the frozen catalog is unchanged. It is a guard against adding a file by accident. It does not read the files for private content, so it cannot show that nothing private is in them.
 
 **The rules the model is given.** This prints the full instructions for one category, here Other. Replace `other` with any category key from the [field dictionary](FIELD_DICTIONARY.md).
 
