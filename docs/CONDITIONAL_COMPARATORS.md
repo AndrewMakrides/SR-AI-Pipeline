@@ -1,5 +1,7 @@
 # Conditional comparator extraction
 
+*Status: current reference for the released code.*
+
 The full-schema runtime supports an explicit category scope and a source-linked gate for Comparator Group 2. Schema v2 still has 15 categories, 74 final fields and 70 model fields. Framework remains v0. The normal entry point uses all 15 categories with lean Jev packets, four workers, low reasoning on Qwen and this gate enabled. [Normal-run contract](ROUTED_EXTRACTION_DEFAULT.md).
 
 ## Decision and source handoff

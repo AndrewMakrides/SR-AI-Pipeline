@@ -1,5 +1,7 @@
 # Changing a rule
 
+*Status: current reference for the released code.*
+
 Field rules describe what the extractor should write. Jev instructions describe which passages it should read. Change Jev only when the relevant evidence changes. [Field catalog glossary](../schemas/v2/README.md#field-catalog-glossary) · [Shared recording conventions](../PROJECT_PLAN.md#recording-conventions)
 
 ## Where each kind of rule lives
@@ -7,7 +9,8 @@ Field rules describe what the extractor should write. Jev instructions describe 
 | Kind of rule | File | Version to bump |
 |---|---|---|
 | What a field means, how its value is formatted, when it is N/A or N/R | `pipeline/field_catalog.py` (`FieldSpec.definition` / `missingness`) | `PROMPT_VERSION` in `pipeline/full_schema_models.py`; `COMPARATOR_PROMPT_VERSION` too when a comparator category's text changes; `VERSION` in `pipeline/full_schema_runtime.py` |
-| A rule shared by every category (evidence scope, N/R and N/A, list cells) | `prompts/full_schema_common.py` (`COMMON`, `OUTCOME_RULES`, `GROUP_RULES`, `COMPARATOR_RULES`, `STUDY_RULES`, `PARTICIPANT_RULES`) | the same prompt versions |
+| A rule shared by every category (evidence scope, N/R and N/A, list cells) | `prompts/full_schema_common.py` (`COMMON`, `OUTCOME_RULES`, `GROUP_RULES`, `COMPARATOR_RULES`) | the same prompt versions |
+| A rule for one category that is not a field rule (publication metadata, which participant counts to keep) | `prompts/study_characteristics.py` (`STUDY_RULES`), `prompts/participant_characteristics.py` (`PARTICIPANT_RULES`) | the same prompt versions |
 | The recording conventions R1 to R6 | `PROJECT_PLAN.md` "Recording conventions" **and** `prompts/recording_rules.py`, word for word | `VERSION` in `prompts/recording_rules.py` |
 | Word limits, shapes and fictional examples | `prompts/reviewer_examples.py` (`WORD_LIMITS`, `SHAPES`, `CATEGORY_EXAMPLES`) | `LENGTH_VERSION` (`golden-length-vN`) when a limit changes |
 | Which passages are relevant to a category (Jev) | `prompts/jev_prompts.py` (`ROUTING_CLAUSES` plus a dated `CLAUSES_...` set) | the category's `-jev-vN` suffix in `_profile`, then re-pin `ROUTING_SIGNATURES` |

@@ -1,5 +1,7 @@
 # How Claude filled the extraction gaps
 
+*Status: record of the review as it stood on 1 December 2026.*
+
 From 15 to 18 November 2026, the team used Claude Code to read papers the pipeline had skipped or only partly extracted. Claude followed the same field rules and schema. The team saved its additions in a separate workbook. [Original pipeline results](RESULTS.md)
 
 | Recovery task | Papers | Cells filled or corrected |

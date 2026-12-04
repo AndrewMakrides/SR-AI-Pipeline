@@ -1,5 +1,7 @@
 # Reviewer guidance
 
+*Status: current reference for the released code.*
+
 ## Reviewing a row
 
 Open the batch workbook alongside the paper. **Sheet1** holds the extracted answers. **Run status** tells you which fields were available, which checks raised a flag, and what went wrong if a paper was incomplete. The master workbook adds the source batch, duplicate status and review status. Pipeline rows are marked “Pipeline: not reviewed”.

@@ -1,16 +1,58 @@
 # Systematic Review Pipeline
 
-This is the pipeline we used for a systematic review of meditation interventions. Give it a folder of research PDFs and it produces an Excel workbook with one row per paper. It reads each PDF locally, uses Jev to select relevant passages, then asks an extraction model to fill the workbook. The fields and inclusion criteria are specific to this review.
+This is the pipeline we used to extract data for a systematic review of meditation and mindfulness interventions in adults with chronic physical health conditions. Give it a folder of research PDFs and it produces an Excel workbook with one row per paper and 74 columns. The fields and inclusion criteria are specific to this review.
 
-Use the [tagged release](https://github.com/AndrewMakrides/SR-AI-Pipeline/tree/public-release-2026-12-03) to cite the code. We keep this repository as a record of that review.
+- **What it did.** It processed 460 papers in 13 batches and returned **32,024 of 32,200 expected fields (99.5%)** for **$51.37** in recorded model cost, reruns included.
+- **What that does not tell you.** The 99.5% is coverage: how often an answer came back, including “not reported” and “not applicable”. Accuracy on new papers was not measured, and the answers still needed reviewer verification. [Why](docs/GOLDEN_SET.md#limits)
+- **What this repository is.** A record of that review. To run your own, use the general version, [review-pipeline](https://github.com/AndrewMakrides/review-pipeline), where the fields, rules and settings are text files.
 
-The reviewers first tried off-the-shelf AI tools on individual PDFs. Each paper used many tokens, the process was slow and it could not scale to hundreds of papers, so the project lead built this pipeline. To run your own review, use the general version, [review-pipeline](https://github.com/AndrewMakrides/review-pipeline), where the fields, rules and settings are text files.
+The reviewers first tried off-the-shelf AI tools on individual PDFs. Each paper used many tokens, the process was slow and it could not scale to hundreds of papers, so the project lead built this pipeline.
+
+A [short paper](https://github.com/AndrewMakrides/review-pipeline/blob/main/paper/pipeline_paper.ipynb) explains how the pipeline works and how its rules were built. To cite the code, use the [tagged release](https://github.com/AndrewMakrides/SR-AI-Pipeline/tree/public-release-2026-12-03); [CITATION.cff](CITATION.cff) has the details.
+
+| If you want to… | Start with |
+|---|---|
+| Judge whether to trust the output | [Results](docs/RESULTS.md), then [limitations](docs/LIMITATIONS.md), [the Golden Data Set](docs/GOLDEN_SET.md) and [failure handling](docs/FAILURE_HANDLING.md) |
+| Re-run it or check a claim | [Quick start](#quick-start), then [check it yourself](docs/CHECK_IT_YOURSELF.md), which needs no key and no papers |
+| Look up what goes in a column | [Field dictionary](docs/FIELD_DICTIONARY.md) |
+| Do the same for your own review | [review-pipeline](https://github.com/AndrewMakrides/review-pipeline) |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["1 Parse<br>PDF into passages"] --> B["2 Select<br>Jev scores each passage"]
+    B --> C["3 Extract<br>one request per section"]
+    C --> D["4 Check<br>code checks, then inclusion"]
+    D --> E["5 Deliver<br>Excel workbook"]
+```
+
+1. **Parse.** [Docling](https://github.com/docling-project/docling) reads each PDF on your machine and splits it into passages: paragraphs, tables and figures.
+2. **Select.** **Jev** is a hosted relevance-scoring model (`typesafe-ai/jev-1.14.0`), reached through Vercel AI Gateway. For each of the workbook's 15 sections it scores every passage from 0 to 1, and only passages at or above that section's threshold go forward. Jev selects evidence. It does not write answers.
+3. **Extract.** One request per section sends the extraction model that section's field rules and its selected passages.
+4. **Check.** Code does the conversions and cross-checks that should not be left to a model, and one further request asks whether the paper meets the inclusion criteria.
+5. **Deliver.** Answers go to **Sheet1** of an Excel workbook. **Run status** lists incomplete fields with a plain-English note.
+
+The documents in this repository use the pipeline's working words: a *category* is one of the 15 sections, a *call* is one request to a model, and a *block* is one passage. [Glossary](docs/GLOSSARY.md)
+
+### Who the review studied
+
+The review covers studies of a practice, intervention or training centred on mindfulness or meditation, in a population with a chronic physical health condition (intended age range 18 to 75). It excludes cancer, chronic pain, chronic psychiatric and post-acute populations, and practices based mainly on movement, out-loud chanting or breathwork. The criteria are kept word for word in [`pipeline/eligibility_criteria.py`](pipeline/eligibility_criteria.py), and the inclusion check applies them. [Reviewer guidance](docs/REVIEWER_GUIDANCE.md)
+
+### What leaves your machine
+
+Parsing is local. Everything after it uses outside services, so check them against your data agreements and the papers' licences before you send anything.
+
+| What is sent | Where it goes |
+|---|---|
+| The parsed text of each paper, once per section | Jev, through Vercel AI Gateway. This step is required: there is no mode that skips Jev. |
+| The selected passages and figure images, and the inclusion request | The extraction model: Qwen 3.8 Flash on Alibaba through Vercel AI Gateway by default, or [your own host](#choose-an-extraction-host) |
+| The paper's DOI, or its title and first author | CrossRef, to confirm the paper's identity and year |
+| Nothing from your papers | The first parse downloads public parser models |
 
 ## Results from the review
 
-Across 13 batches, the pipeline returned **32,024 of 32,200 expected fields (99.5%)** for 460 papers. That measures how often it returned an answer, including “not reported” and “not applicable.” The answers still needed reviewer verification. The recorded model cost was **$51.37**, including reruns.
-
-DeepSeek V4.1 Flash on Nebius Token Factory extracted 425 of those papers. After Nebius retired the model, Qwen 3.8 Flash extracted the remaining 35. Claude later filled gaps in a separate workbook. After adding reviewed and recovered rows and reconciling duplicates, the review counted **497 distinct studies**. [Results and model comparison](docs/RESULTS.md) · [Observed limitations](docs/LIMITATIONS.md) · [Claude-assisted recovery](docs/CLAUDE_ASSISTANCE.md)
+DeepSeek V4.1 Flash on Nebius Token Factory extracted 425 of the 460 papers. After Nebius retired the model, Qwen 3.8 Flash extracted the remaining 35. Claude later filled gaps in a separate workbook. After adding reviewed and recovered rows and reconciling duplicates, the review counted **497 distinct studies**. [Results and model comparison](docs/RESULTS.md) · [Observed limitations](docs/LIMITATIONS.md) · [Claude-assisted recovery](docs/CLAUDE_ASSISTANCE.md)
 
 ## How to read the rules
 
@@ -19,7 +61,7 @@ We designed the extraction prompts using the **Golden Data Set**, which paired t
 | If you want to know… | Read |
 |---|---|
 | Which passages Jev looks for | The [frozen catalog](schemas/v2/field_catalog.json) supplies the original field wording for passage selection. |
-| What goes in a particular Excel column | Find its heading in the [reviewer catalog](schemas/v2/field_catalog_reviewer_v1.json). `interpretation_detail` gives the field rule. `missingness_detail` says what to record when information is missing or inapplicable. |
+| What goes in a particular Excel column | Find its heading in the [field dictionary](docs/FIELD_DICTIONARY.md), which is generated from the same definitions as the prompts. The [reviewer catalog](schemas/v2/field_catalog_reviewer_v1.json) holds the same rules as JSON: `interpretation_detail` gives the field rule and `missingness_detail` says what to record when information is missing or inapplicable. |
 | What applies across all fields | [R1–R6, the six recording conventions](PROJECT_PLAN.md#recording-conventions), appear in every extraction prompt. |
 
 Both catalogs describe the same 74-column workbook. The [field catalog glossary](schemas/v2/README.md#field-catalog-glossary) walks through one column from passage selection to the final cell.
@@ -88,6 +130,4 @@ Workbook notes and the CrossRef user agent use neutral wording. Batches from pro
 
 ## Documentation
 
-[Documentation index](docs/README.md) · [Technical framework](TECHNICAL_FRAMEWORK_V0.md) · [How changes were recorded](docs/RULE_CHANGES.md#the-change-log) · [MIT licence](LICENSE)
-
-<!-- Add a link to the paper when it is published. -->
+[Documentation index](docs/README.md) · [Glossary](docs/GLOSSARY.md) · [Technical framework](TECHNICAL_FRAMEWORK_V0.md) · [How changes were recorded](docs/RULE_CHANGES.md#the-change-log) · [MIT licence](LICENSE)

@@ -1,5 +1,7 @@
 # Where the pipeline fell short
 
+*Status: record of the review as it stood on 1 December 2026.*
+
 Five PDFs were too large for Jev to select passages. Among the 460 papers that did reach extraction and had a retained row, failed calls and incomplete answers left **176 blank fields in 35 papers**.
 
 ## Papers that never reached extraction
@@ -12,7 +14,7 @@ There was no fixed page cutoff. Dense text and expanded tables could make a shor
 | The parser could not produce checked text | 7 PDFs | For six files the same study had a row from another copy. | One paper required full extraction. |
 | Word overlap caused distinct articles or published versions to be skipped as repeats | 5 PDFs | Two articles resembled other papers and three publications resembled their preprints. Selection skipped all five. | Claude extracted all five. The three published versions replaced their preprint rows. |
 
-Several PDFs could represent one study. [Full input accounting](FAILURE_HANDLING.md#inputs-without-a-row-of-their-own)
+The table accounts for eight of the nine papers Claude extracted in full. The ninth was supplied outside the pool of PDFs and never entered the pipeline. Several PDFs could represent one study. [Full input accounting](FAILURE_HANDLING.md#inputs-without-a-row-of-their-own)
 
 ## Papers that reached extraction but had gaps
 
