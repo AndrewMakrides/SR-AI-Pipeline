@@ -8,7 +8,7 @@ This is the pipeline we used to extract data for a systematic review of meditati
 
 The reviewers first tried off-the-shelf AI tools on individual PDFs. Each paper used many tokens, the process was slow and it could not scale to hundreds of papers, so the project lead built this pipeline.
 
-A [short paper](https://github.com/AndrewMakrides/review-pipeline/blob/main/paper/pipeline_paper.ipynb) explains how the pipeline works and how its rules were built. To cite the code, use the [tagged release](https://github.com/AndrewMakrides/SR-AI-Pipeline/tree/public-release-2026-12-03); [CITATION.cff](CITATION.cff) has the details.
+A [short paper](https://github.com/AndrewMakrides/review-pipeline/blob/main/paper/pipeline_paper.ipynb) explains how the pipeline works and how its rules were built. To cite the code, use the [tagged release](https://github.com/AndrewMakrides/SR-AI-Pipeline/tree/public-release-2026-12-03b); [CITATION.cff](CITATION.cff) has the details.
 
 | If you want to… | Start with |
 |---|---|

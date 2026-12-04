@@ -14,7 +14,7 @@ authors:
 repository-code: "https://github.com/AndrewMakrides/SR-AI-Pipeline"
 url: "https://github.com/AndrewMakrides/review-pipeline/blob/main/paper/pipeline_paper.ipynb"
 license: MIT
-version: "public-release-2026-12-03"
+version: "public-release-2026-12-03b"
 date-released: "2026-12-03"
 keywords:
   - systematic review
